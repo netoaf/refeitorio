@@ -8,8 +8,9 @@
     var cartCount = 0;
     if (loggedUserId != null)
     {
+        // The counter is a convenience: if the API is slow or down, the page still renders
         try { cartCount = (await CartService.GetCart(loggedUserId.Value))?.Items?.Sum(i => i.Quantity) ?? 0; }
-        catch (HttpRequestException) { cartCount = 0; }
+        catch (Exception) { cartCount = 0; }
     }
 }
 <!DOCTYPE html>
