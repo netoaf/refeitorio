@@ -13,6 +13,8 @@ namespace refeitorio.Controllers
             _authService = authService;
         }
 
+        public IActionResult Index() => RedirectToAction(nameof(Login));
+
         public IActionResult Login()
         {
             if (HttpContext.Session.GetInt32("StudentId") != null)

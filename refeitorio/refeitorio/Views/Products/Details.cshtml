@@ -1,142 +1,80 @@
 @model refeitorio.ViewModels.ProductViewModel
 @{
     ViewData["Title"] = Model.Name;
+    var pt = new System.Globalization.CultureInfo("pt-PT");
+    bool isFavorite = ViewBag.IsFavorite ?? false;
+    // Allergens are stored as one comma-separated string
+    var allergens = string.IsNullOrWhiteSpace(Model.Allergens)
+        ? new List<string>()
+        : Model.Allergens.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => a.Trim()).ToList();
 }
 
-<div class="row mb-4">
-    <div class="col">
-        <a asp-action="Index" class="btn btn-outline-secondary mb-3">← Voltar aos Produtos</a>
-        <h2>@Model.Name</h2>
-    </div>
-</div>
+<a asp-action="Index" class="btn btn-secondary btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Produtos</a>
 
-<div class="row">
-    <!-- Imagem do produto -->
-    <div class="col-md-5">
-        <div class="card">
-            <img src="@Model.ImageUrl?v=@DateTime.Now.ToString("yyyyMMdd")" class="card-img-top p-3" alt="@Model.Name" 
-                 style="max-height: 350px; object-fit: contain; image-rendering: pixelated;" />
-        </div>
+<div class="detail">
+    <div class="slot">
+        <img src="@Model.ImageUrl" alt="@Model.Name" width="256" height="256" />
     </div>
-    
-    <!-- Informações do produto -->
-    <div class="col-md-7">
-        <div class="card">
-            <div class="card-body">
-                <h3 class="card-title mb-3">@Model.Name</h3>
-                <p class="card-text">@Model.Description</p>
-                
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <span class="h4 mb-0 text-success">€@Model.Price.ToString("F2")</span>
-                    <span class="badge bg-secondary">@ViewBag.CategoryName</span>
-                    @if (Model.IsVegetarian)
-                    {
-                        <span class="badge bg-success">Vegetariano</span>
-                    }
-                    @if (Model.Stock > 0)
-                    {
-                        <span class="badge bg-info">Em stock: @Model.Stock</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-danger">Esgotado</span>
-                    }
-                </div>
-                
-                <!-- Alergénios -->
-                @if (Model.Allergens != null && Model.Allergens.Any())
-                {
-                    <div class="mb-3">
-                        <h6>Alergénios:</h6>
-                        @foreach (var allergen in Model.Allergens)
-                        {
-                            <span class="badge bg-warning me-1">@allergen</span>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <div class="mb-3">
-                        <span class="badge bg-success">Sem alergénios declarados</span>
-                    </div>
-                }
-                
-                <!-- Ações -->
-                <div class="d-flex gap-2 mt-4">
-                    <form method="post" asp-controller="Cart" asp-action="AddToCart" class="ajax-form-cart">
-                        <input type="hidden" name="productId" value="@Model.Id" />
-                        <button type="submit" class="btn btn-primary btn-add-cart" data-product-id="@Model.Id">
-                            Adicionar ao Carrinho
-                        </button>
-                    </form>
-                    
-                    <form method="post" asp-controller="Favorites" asp-action="Toggle" class="ajax-form-favorite">
-                        <input type="hidden" name="productId" value="@Model.Id" />
-                        <button type="submit" class="btn @(ViewBag.IsFavorite ? "btn-danger" : "btn-outline-danger") btn-favorite" data-product-id="@Model.Id">
-                            @if (ViewBag.IsFavorite)
-                            {
-                                <span>❤️ Favorito</span>
-                            }
-                            else
-                            {
-                                <span>🤍 Adicionar aos Favoritos</span>
-                            }
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 
-<!-- Informação Nutricional -->
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Informação Nutricional</h5>
-                <small class="text-muted">Valores por porção</small>
+    <div>
+        <span class="product-cat">@ViewBag.CategoryName</span>
+        <h1>@Model.Name</h1>
+        <p class="mb-2">@Model.Description</p>
+
+        <div class="product-tags">
+            @if (Model.IsVegetarian)
+            {
+                <span class="tag tag-veg">Vegetariano</span>
+            }
+            @if (Model.Stock > 0)
+            {
+                <span class="tag">@Model.Stock em stock</span>
+            }
+            else
+            {
+                <span class="status status-cancelled">Esgotado</span>
+            }
+        </div>
+
+        <h2 class="h5 mt-3 mb-2">Alergénios</h2>
+        @if (allergens.Count > 0)
+        {
+            <div class="product-tags">
+                @foreach (var allergen in allergens)
+                {
+                    <span class="tag tag-allergen">@allergen</span>
+                }
             </div>
-            <div class="card-body">
-                <div class="row text-center">
-                    <div class="col-md-3 col-6 mb-3">
-                        <div class="card">
-                            <div class="card-body py-3">
-                                <h3 class="mb-0">@Model.Calories</h3>
-                                <small>kcal</small>
-                                <p class="mb-0 mt-1"><strong>Calorias</strong></p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-3">
-                        <div class="card">
-                            <div class="card-body py-3">
-                                <h3 class="mb-0">@Model.Protein.ToString("F1")g</h3>
-                                <small>&nbsp;</small>
-                                <p class="mb-0 mt-1"><strong>Proteína</strong></p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-3">
-                        <div class="card">
-                            <div class="card-body py-3">
-                                <h3 class="mb-0">@Model.Carbs.ToString("F1")g</h3>
-                                <small>&nbsp;</small>
-                                <p class="mb-0 mt-1"><strong>Hidratos</strong></p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6 mb-3">
-                        <div class="card">
-                            <div class="card-body py-3">
-                                <h3 class="mb-0">@Model.Fat.ToString("F1")g</h3>
-                                <small>&nbsp;</small>
-                                <p class="mb-0 mt-1"><strong>Gordura</strong></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        }
+        else
+        {
+            <p class="text-muted small mb-0">Nenhum alergénio indicado na ficha deste produto. Em caso de alergia, confirma no balcão.</p>
+        }
+
+        <span class="price">@Model.Price.ToString("C", pt)</span>
+
+        <div class="detail-actions">
+            <form method="post" asp-controller="Cart" asp-action="AddToCart" class="ajax-form-cart">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <button type="submit" class="btn btn-primary btn-add-cart" data-product-id="@Model.Id" @(Model.Stock > 0 ? "" : "disabled")>
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i><span class="label"> Adicionar ao carrinho</span>
+                </button>
+            </form>
+            <form method="post" asp-controller="Favorites" asp-action="Toggle" class="ajax-form-favorite">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <button type="submit" class="btn-icon btn-favorite @(isFavorite ? "is-on" : "")" data-product-id="@Model.Id"
+                        aria-pressed="@(isFavorite ? "true" : "false")" aria-label="Favorito: @Model.Name">
+                    <i class="bi @(isFavorite ? "bi-heart-fill" : "bi-heart")" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+
+        <h2 class="h5 mt-4 mb-0">Informação nutricional <small class="text-muted fw-normal">por porção</small></h2>
+        <div class="nutrition">
+            <div><strong>@Model.Calories</strong><span>kcal</span></div>
+            <div><strong>@Model.Protein.ToString("0.#", pt) g</strong><span>Proteína</span></div>
+            <div><strong>@Model.Carbs.ToString("0.#", pt) g</strong><span>Hidratos</span></div>
+            <div><strong>@Model.Fat.ToString("0.#", pt) g</strong><span>Gordura</span></div>
         </div>
     </div>
 </div>

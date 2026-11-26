@@ -1,0 +1,13 @@
+@model string
+@* One place that turns the API order status into a Portuguese label and colour. *@
+@{
+    var (label, css) = (Model ?? "") switch
+    {
+        "Pending" or "Pendente" => ("Pendente", "status-pending"),
+        "Ready" or "Pronto" => ("Pronto a levantar", "status-ready"),
+        "Delivered" or "Entregue" => ("Entregue", "status-delivered"),
+        "Canceled" or "Cancelled" or "Cancelado" => ("Cancelado", "status-cancelled"),
+        _ => (Model ?? "—", "")
+    };
+}
+<span class="status @css">@label</span>

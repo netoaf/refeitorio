@@ -38,7 +38,7 @@
                                 <input type="text" class="form-control" id="userNumber" name="userNumber" required />
                             </div>
                             <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
+                                <label for="password" class="form-label">Palavra-passe</label>
                                 <input type="password" class="form-control" id="password" name="password" required />
                             </div>
                             <button type="submit" class="btn btn-primary w-100" id="loginButton">Entrar</button>
@@ -46,13 +46,14 @@
                         <div class="mt-3 text-center">
                             <a asp-action="Register" class="text-decoration-none">Ainda não tens conta? Regista-te aqui</a>
                         </div>
-                        <div class="mt-4">
-                            <p class="text-muted small text-center">Credenciais de teste:</p>
-                            <ul class="small text-muted">
-                                <li>Número: admin, Password: Demo-2026!</li>
-                                <li>Número: student, Password: Demo-2026!</li>
-                                <li>Número: func, Password: Demo-2026!</li>
-                            </ul>
+                        <div class="demo-accounts">
+                            <p>Experimentar com uma conta de demonstração</p>
+                            <div class="chips">
+                                <button type="button" class="chip demo-login" data-user="student">Aluno</button>
+                                <button type="button" class="chip demo-login" data-user="func">Funcionário</button>
+                                <button type="button" class="chip demo-login" data-user="admin">Admin</button>
+                            </div>
+                            <p class="mt-2 mb-0 small">Palavra-passe das três: <code>Demo-2026!</code></p>
                         </div>
                     </div>
                 </div>
@@ -60,6 +61,14 @@
         </div>
     </div>
     <script src="~/js/site.js"></script>
+    <script>
+        // Demo accounts: fill the form so the visitor sees what is being used, then sign in
+        document.querySelectorAll('.demo-login').forEach(btn => btn.addEventListener('click', () => {
+            document.getElementById('userNumber').value = btn.dataset.user;
+            document.getElementById('password').value = 'Demo-2026!';
+            document.getElementById('loginForm').requestSubmit();
+        }));
+    </script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const loginForm = document.getElementById('loginForm');
