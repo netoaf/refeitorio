@@ -13,25 +13,34 @@
 Built alone as a school project. The presentation layer never touches the database: it only talks to a Web API, which owns the business rules and the data.
 
 <p align="center">
-  <img src="docs/demo.gif" alt="A student logs in, adds products to the cart and checks out" width="720">
+  <img src="docs/demo.gif" alt="A student signs in with a demo account, adds lunch items by category, pays from the cart and books a lunch on the weekly menu" width="720">
 </p>
 
-<p align="center"><sub>Recorded on a local demo database: a student logs in, adds products, checks out, and the balance drops from €75.50 to €61.10.</sub></p>
+<p align="center"><sub>Recorded on a local demo database: a student signs in, adds three items, pays €9.80 and books Tuesday's lunch; the balance goes from €25.00 to €12.45. <a href="docs/demo.mp4">Video</a>.</sub></p>
 
 ## The flow
 
 <table>
   <tr>
-    <td><img src="docs/catalogue.jpg" alt="Product catalogue with category, search, price and allergen filters"></td>
-    <td><img src="docs/cart.jpg" alt="Shopping cart with quantities, total and balance"></td>
-    <td><img src="docs/weekly-menu.jpg" alt="Weekly menu with lunch options per day"></td>
+    <td><img src="docs/catalogue.jpg" alt="Product catalogue with category chips, search, allergen tags and prices"></td>
+    <td><img src="docs/cart.jpg" alt="Cart with quantity steppers, current balance, balance after paying and a pay button"></td>
+    <td><img src="docs/weekly-menu.jpg" alt="Weekly menu with soup, main and dessert for each day and a reserved Tuesday"></td>
   </tr>
   <tr>
-    <td align="center"><sub>1. Catalogue and filters</sub></td>
-    <td align="center"><sub>2. Cart with live totals</sub></td>
-    <td align="center"><sub>3. Weekly menu</sub></td>
+    <td align="center"><sub>1. Catalogue: categories, search, allergen filter</sub></td>
+    <td align="center"><sub>2. Cart: see the balance before you pay</sub></td>
+    <td align="center"><sub>3. Weekly menu: book or cancel a lunch</sub></td>
   </tr>
 </table>
+
+## Design
+
+A light, readable interface with a pixel-art identity ("Cantina Pixel"). The pixel art does the decorating; the interface stays calm:
+
+- One job per colour: green for actions, amber for money and pending, red for delete and errors, blue for information. Every text pair passes WCAG AA.
+- The thick pixel frame and hard shadow are reserved for product cards, the main button and the balance/cart HUD. The pixel font is used only for the logo, page titles and the HUD.
+- Product sprites share one scale; the canteen scene frames the student pages and stops animating for `prefers-reduced-motion`.
+- Phones get compact one-column product cards and one day of the menu at a time.
 
 ## Architecture
 
