@@ -16,6 +16,14 @@ namespace refeitorio.Controllers
             _authService = authService;
             _logger = logger;
         }
+        // Monday of the week a student can still book. On Saturday and Sunday the
+        // current week is over, so the menu opens on the next one.
+        private static DateTime BookableWeekStart(DateTime today)
+        {
+            var monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+            return today.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? monday.AddDays(7) : monday;
+        }
+
         public async Task<IActionResult> Index(bool vegetarian = false, DateTime? weekStart = null)
         {
             _logger.LogInformation("MenuController.Index called");
@@ -28,7 +36,7 @@ namespace refeitorio.Controllers
             }
 
             var today = DateTime.Today;
-            var currentWeekStart = today.AddDays(-(int)today.DayOfWeek + (int)DayOfWeek.Monday);
+            var currentWeekStart = BookableWeekStart(today);
             var selectedWeekStart = weekStart ?? currentWeekStart;
 
             _logger.LogInformation($"Today: {today:yyyy-MM-dd} ({today.DayOfWeek}), Week start: {selectedWeekStart:yyyy-MM-dd}");
@@ -158,7 +166,7 @@ namespace refeitorio.Controllers
 
             var now = DateTime.Now;
             var today = DateTime.Today;
-            var currentWeekStart = today.AddDays(-(int)today.DayOfWeek + (int)DayOfWeek.Monday);
+            var currentWeekStart = BookableWeekStart(today);
             var selectedWeekStart = weekStart ?? currentWeekStart;
             var targetDate = selectedWeekStart.AddDays((int)dayOfWeek - (int)DayOfWeek.Monday);
 
@@ -265,7 +273,7 @@ namespace refeitorio.Controllers
 
             var now = DateTime.Now;
             var today = DateTime.Today;
-            var currentWeekStart = today.AddDays(-(int)today.DayOfWeek + (int)DayOfWeek.Monday);
+            var currentWeekStart = BookableWeekStart(today);
             var selectedWeekStart = weekStart ?? currentWeekStart;
             var targetDate = selectedWeekStart.AddDays((int)dayOfWeek - (int)DayOfWeek.Monday);
 

@@ -448,6 +448,62 @@ body.has-scene .page-sheet { border: 2px solid var(--r-ink); box-shadow: 6px 6px
 .order-total { font-weight: 800; font-variant-numeric: tabular-nums; }
 @media (max-width: 575.98px) { .order-row { grid-template-columns: 1fr auto; } .order-row .status { justify-self: start; } }
 
+/* ---------- Weekly menu ---------- */
+.segmented { display: inline-flex; border: 2px solid var(--r-ink); border-radius: var(--r-radius-sm); overflow: hidden; background: var(--r-surface); }
+.segmented a { padding: .4rem .9rem; font-weight: 700; font-size: .9rem; color: var(--r-text); text-decoration: none; }
+.segmented a + a { border-left: 2px solid var(--r-ink); }
+.segmented a.active { background: var(--r-ink); color: #fff; }
+.segmented a:not(.active):hover { background: var(--r-surface-2); }
+
+.week-bar { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: center; margin-bottom: 1rem; }
+.week-rules { margin: 0; text-align: center; color: var(--r-muted); font-size: .9rem; }
+
+.day-tabs { display: none; }
+.week-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+.day-card {
+    display: flex; flex-direction: column;
+    background: var(--r-surface); border: 1px solid var(--r-border); border-radius: var(--r-radius);
+    padding: .85rem;
+}
+.day-card.is-today { border: 2px solid var(--r-ink); box-shadow: var(--r-pixel-shadow); }
+.day-card.is-booked { border-color: #9cc8ad; background: #f5fbf7; }
+.day-card.is-past { background: var(--r-surface-2); }
+.day-card.is-past .day-head h2, .day-card.is-past .courses li { color: var(--r-muted); }
+.day-card.is-past img { filter: grayscale(1); opacity: .6; }
+.day-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-bottom: .75rem; }
+.day-head h2 { font-size: 1rem; margin: 0; }
+.day-head span { font-size: .85rem; color: var(--r-muted); }
+.today-flag { font-family: var(--r-font-pixel); font-size: .55rem; background: var(--r-amber); color: #241a00 !important; border: 2px solid var(--r-ink); border-radius: 3px; padding: .3rem .4rem; line-height: 1; }
+.courses { list-style: none; padding: 0; margin: 0 0 .85rem; display: grid; gap: .5rem; }
+.courses li { display: grid; grid-template-columns: 2.5rem 1fr; gap: .5rem; align-items: center; font-weight: 600; font-size: .92rem; line-height: 1.25; }
+.courses .slot { width: 2.5rem; }
+.courses .slot img { width: 85%; height: 85%; }
+.courses small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--r-muted); }
+.day-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; justify-content: space-between; }
+.day-note { color: var(--r-muted); font-size: .85rem; }
+.day-price { font-weight: 800; font-variant-numeric: tabular-nums; }
+.day-empty { color: var(--r-muted); font-size: .9rem; margin: auto 0; }
+
+@media (max-width: 991.98px) {
+    .week-grid { grid-template-columns: 1fr; }
+    .day-card { display: none; }
+    .day-card.is-selected { display: flex; }
+    .day-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; margin-bottom: .75rem; }
+    .day-tab {
+        display: grid; justify-items: center; gap: .1rem; padding: .45rem 0;
+        background: var(--r-surface); border: 2px solid var(--r-border); border-radius: var(--r-radius-sm);
+        color: var(--r-text); font-size: .8rem;
+    }
+    .day-tab strong { font-size: 1.05rem; }
+    .day-tab.is-past { color: var(--r-muted); }
+    .day-tab.active { background: var(--r-ink); border-color: var(--r-ink); color: #fff; }
+    .courses li { font-size: 1rem; }
+}
+@media (max-width: 575.98px) {
+    .week-bar { grid-template-columns: auto 1fr auto; }
+    .week-rules { font-size: .82rem; }
+}
+
 /* ---------- Toasts ---------- */
 .toast { border-radius: var(--r-radius); box-shadow: var(--r-soft-shadow); }
 
