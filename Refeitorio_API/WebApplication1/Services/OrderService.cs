@@ -146,7 +146,12 @@ namespace WebApplication1.Services
         public async Task<bool> UpdateStatusAsync(int id, string status, int? staffId = null)
         {
             Console.WriteLine($"[API] UpdateStatusAsync - OrderId: {id}, Status: {status}, StaffId: {staffId}");
-            
+
+            // The status check, the refund, the restock and the new status are one unit:
+            // either all are saved or none. Serializable stops two cancellations of the same
+            // order from both reading "Pending" and refunding twice. Leaving early rolls back.
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
             var order = await _orderRepository.GetByIdAsync(id);
             if (order == null)
             {
@@ -177,9 +182,19 @@ namespace WebApplication1.Services
                 return false;
             }
 
-            // Se estiver cancelando, devolver o saldo ao usuário
-            if (status == "Canceled" && order.Status == "Pending")
+            // Cancelling an order that was not delivered (Pending or Ready) gives the money
+            // back and puts the items back in stock. Each order can only be cancelled once,
+            // because Canceled is a final state.
+            if (status == "Canceled" && (order.Status == "Pending" || order.Status == "Ready"))
             {
+                foreach (var item in order.Items ?? new List<OrderItem>())
+                {
+                    if (item.Product != null)
+                    {
+                        item.Product.Stock += item.Quantity;
+                    }
+                }
+
                 Console.WriteLine($"[API] Canceling order - refunding balance to user {order.UserId}");
                 var user = await _userRepository.GetByIdAsync(order.UserId);
                 if (user != null)
@@ -210,6 +225,7 @@ namespace WebApplication1.Services
             }
 
             await _orderRepository.UpdateAsync(order);
+            await transaction.CommitAsync();
             return true;
         }
 

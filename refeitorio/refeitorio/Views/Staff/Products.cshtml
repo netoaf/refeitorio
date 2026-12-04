@@ -1,29 +1,22 @@
 @model List<refeitorio.ViewModels.ProductViewModel>
 
 @{
-    ViewData["Title"] = "Gestão de Produtos - Staff";
+    ViewData["Title"] = "Stock";
+    var pt = new System.Globalization.CultureInfo("pt-PT");
 }
 
-<div class="container-fluid mt-4">
-    <div class="row mb-4">
-        <div class="col">
-            <h2 class="mb-0">
-                <i class="bi bi-box-seam text-primary"></i> 
-                Gestão de Produtos e Categorias
-            </h2>
-            <p class="text-muted">Gerir stock, produtos e categorias</p>
-        </div>
-        <div class="col-auto">
-            <a asp-action="Orders" class="btn btn-outline-primary">
-                <i class="bi bi-clipboard-check"></i> Ver Pedidos
-            </a>
-        </div>
+<header class="page-head">
+    <div>
+        <h1 class="page-title">Stock</h1>
+        <p class="page-sub">Atualiza as quantidades no fim do serviço. Produtos com 5 ou menos aparecem destacados.</p>
     </div>
+    <a asp-action="Orders" class="btn btn-secondary btn-sm"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Pedidos</a>
+</header>
 
-    <!-- Gestão de Categorias -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-light">
-            <h5 class="mb-0"><i class="bi bi-tags me-2"></i>Categorias</h5>
+<!-- Gestão de Categorias -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Categorias</h2>
         </div>
         <div class="card-body">
             <div class="row g-3">
@@ -31,20 +24,18 @@
                     <div class="d-flex flex-wrap gap-2" id="categories-list">
                         @foreach (var category in ViewBag.Categories)
                         {
-                            <div class="badge bg-primary p-2 d-flex align-items-center gap-2" style="font-size: 14px;">
-                                <span>@category.Name</span>
-                                <button class="btn btn-sm btn-link text-white p-0 btn-delete-category" data-category-id="@category.Id" style="text-decoration: none;">
-                                    <i class="bi bi-x-circle"></i>
-                                </button>
-                            </div>
+                            <span class="tag">
+                                @category.Name
+                                <button class="btn-close btn-delete-category" style="font-size: .55rem;" data-category-id="@category.Id" aria-label="Apagar categoria @category.Name"></button>
+                            </span>
                         }
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="input-group">
                         <input type="text" class="form-control" id="new-category-name" placeholder="Nova categoria">
-                        <button class="btn btn-success" id="btn-add-category">
-                            <i class="bi bi-plus-circle"></i> Adicionar
+                        <button class="btn btn-secondary" id="btn-add-category">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar
                         </button>
                     </div>
                 </div>
@@ -52,11 +43,11 @@
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body">
+    <div class="card">
+        <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th>Imagem</th>
                             <th>Nome</th>
@@ -70,37 +61,47 @@
                     <tbody>
                         @foreach (var product in Model)
                         {
-                            <tr>
+                            <tr class="@(product.Stock == 0 ? "stock-out" : product.Stock <= 5 ? "stock-low" : "")">
                                 <td>
-                                    @if (!string.IsNullOrEmpty(product.ImageUrl))
-                                    {
-                                        <img src="@product.ImageUrl" alt="@product.Name" style="width: 50px; height: 50px; object-fit: cover;" class="rounded">
-                                    }
+                                    <span class="slot" style="width: 2.75rem;">
+                                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                        {
+                                            <img src="@product.ImageUrl" alt="" width="44" height="44" />
+                                        }
+                                    </span>
                                 </td>
                                 <td><strong>@product.Name</strong></td>
                                 <td>@ViewBag.CategoryNames[product.CategoryId]</td>
-                                <td><strong class="text-primary">€@product.Price.ToString("F2")</strong></td>
+                                <td class="fw-bold">@product.Price.ToString("C", pt)</td>
                                 <td>
-                                    <div class="input-group input-group-sm" style="width: 150px;">
-                                        <input type="number" class="form-control stock-input" data-product-id="@product.Id" value="@product.Stock" min="0">
-                                        <button class="btn btn-outline-success btn-update-stock" data-product-id="@product.Id">
-                                            <i class="bi bi-check"></i>
+                                    <div class="input-group input-group-sm" style="width: 9rem;">
+                                        <input type="number" class="form-control stock-input" data-product-id="@product.Id" value="@product.Stock" min="0" aria-label="Stock de @product.Name">
+                                        <button class="btn btn-secondary btn-update-stock" data-product-id="@product.Id" aria-label="Guardar stock de @product.Name">
+                                            <i class="bi bi-check2" aria-hidden="true"></i>
                                         </button>
                                     </div>
                                 </td>
                                 <td>
-                                    @if (product.IsAvailable)
+                                    @if (product.Stock == 0)
                                     {
-                                        <span class="badge bg-success">Disponível</span>
+                                        <span class="status status-cancelled">Esgotado</span>
+                                    }
+                                    else if (!product.IsAvailable)
+                                    {
+                                        <span class="tag">Indisponível</span>
+                                    }
+                                    else if (product.Stock <= 5)
+                                    {
+                                        <span class="status status-pending">Pouco stock</span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary">Indisponível</span>
+                                        <span class="tag tag-veg">Disponível</span>
                                     }
                                 </td>
                                 <td>
-                                    <a asp-action="EditProduct" asp-route-id="@product.Id" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-pencil"></i> Editar
+                                    <a asp-action="EditProduct" asp-route-id="@product.Id" class="btn btn-sm btn-secondary">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Editar
                                     </a>
                                 </td>
                             </tr>
@@ -110,7 +111,6 @@
             </div>
         </div>
     </div>
-</div>
 
 @section Scripts {
     <script>
@@ -149,7 +149,7 @@
                         }
                     } catch (error) {
                         this.innerHTML = '<i class="bi bi-check"></i>';
-                        showToast('danger', 'Erro ao atualizar stock');
+                        showToast('danger', 'Não foi possível atualizar o stock.');
                     }
 
                     this.disabled = false;
@@ -162,7 +162,7 @@
                 const categoryName = input.value.trim();
 
                 if (!categoryName) {
-                    showToast('warning', 'Digite o nome da categoria');
+                    showToast('warning', 'Escreve o nome da categoria.');
                     return;
                 }
 
@@ -179,10 +179,10 @@
                         showToast('success', 'Categoria criada com sucesso!');
                         setTimeout(() => location.reload(), 1000);
                     } else {
-                        showToast('danger', 'Erro ao criar categoria');
+                        showToast('danger', 'Não foi possível criar a categoria.');
                     }
                 } catch (error) {
-                    showToast('danger', 'Erro ao criar categoria');
+                    showToast('danger', 'Não foi possível criar a categoria.');
                 }
             });
 
@@ -191,7 +191,7 @@
                 btn.addEventListener('click', async function() {
                     const categoryId = this.dataset.categoryId;
                     
-                    if (!confirm('Tem certeza que deseja eliminar esta categoria?')) {
+                    if (!confirm('Apagar esta categoria?')) {
                         return;
                     }
 
@@ -214,7 +214,7 @@
                             showToast('danger', data.message);
                         }
                     } catch (error) {
-                        showToast('danger', 'Erro ao eliminar categoria');
+                        showToast('danger', 'Não foi possível apagar a categoria.');
                     }
                 });
             });
