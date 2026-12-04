@@ -26,10 +26,10 @@
 
 <div class="toolbar">
     <div class="chips" role="group" aria-label="Estado">
-        <button type="button" class="chip active" data-filter="">Todos</button>
-        <button type="button" class="chip" data-filter="Delivered">Entregues</button>
-        <button type="button" class="chip" data-filter="Ready">Prontos</button>
-        <button type="button" class="chip" data-filter="Canceled">Cancelados</button>
+        <button type="button" class="chip active" aria-pressed="true" data-filter="">Todos</button>
+        <button type="button" class="chip" aria-pressed="false" data-filter="Delivered">Entregues</button>
+        <button type="button" class="chip" aria-pressed="false" data-filter="Ready">Prontos</button>
+        <button type="button" class="chip" aria-pressed="false" data-filter="Canceled">Cancelados</button>
     </div>
     <div class="toolbar-search">
         <label for="userSearch" class="visually-hidden">Procurar aluno</label>
@@ -94,7 +94,7 @@ else
             }
             document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
                 status = b.dataset.filter;
-                document.querySelectorAll('[data-filter]').forEach(x => x.classList.toggle('active', x === b));
+                document.querySelectorAll('[data-filter]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
                 apply();
             }));
             [user, from, to].forEach(el => el.addEventListener('input', apply));

@@ -146,7 +146,12 @@ namespace WebApplication1.Services
         public async Task<bool> UpdateStatusAsync(int id, string status, int? staffId = null)
         {
             Console.WriteLine($"[API] UpdateStatusAsync - OrderId: {id}, Status: {status}, StaffId: {staffId}");
-            
+
+            // The status check, the refund, the restock and the new status are one unit:
+            // either all are saved or none. Serializable stops two cancellations of the same
+            // order from both reading "Pending" and refunding twice. Leaving early rolls back.
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
             var order = await _orderRepository.GetByIdAsync(id);
             if (order == null)
             {
@@ -220,6 +225,7 @@ namespace WebApplication1.Services
             }
 
             await _orderRepository.UpdateAsync(order);
+            await transaction.CommitAsync();
             return true;
         }
 
