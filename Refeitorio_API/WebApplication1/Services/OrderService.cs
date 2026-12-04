@@ -177,9 +177,19 @@ namespace WebApplication1.Services
                 return false;
             }
 
-            // Se estiver cancelando, devolver o saldo ao usuário
-            if (status == "Canceled" && order.Status == "Pending")
+            // Cancelling an order that was not delivered (Pending or Ready) gives the money
+            // back and puts the items back in stock. Each order can only be cancelled once,
+            // because Canceled is a final state.
+            if (status == "Canceled" && (order.Status == "Pending" || order.Status == "Ready"))
             {
+                foreach (var item in order.Items ?? new List<OrderItem>())
+                {
+                    if (item.Product != null)
+                    {
+                        item.Product.Stock += item.Quantity;
+                    }
+                }
+
                 Console.WriteLine($"[API] Canceling order - refunding balance to user {order.UserId}");
                 var user = await _userRepository.GetByIdAsync(order.UserId);
                 if (user != null)

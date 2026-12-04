@@ -166,16 +166,55 @@ public class OrderServiceTests
     }
 
     [Fact]
-    public async Task CancelingAReadyOrder_DoesNotRefundTwice()
+    public async Task CancelingAReadyOrder_RefundsTheStudent()
     {
-        // Documents current behaviour: only Pending orders are refunded on cancel.
+        // A Ready order was approved but never handed over, so the student gets the money back.
         var (service, db) = CreateService(balance: 20m);
         AddToCart(db, 2, 1);  // 3.50
         var order = await service.CreateFromCartAsync(StudentId);
         await service.UpdateStatusAsync(order.Id, "Ready");
 
+        Assert.True(await service.UpdateStatusAsync(order.Id, "Canceled"));
+
+        Assert.Equal(20m, db.Users.Find(StudentId).Balance);
+    }
+
+    [Fact]
+    public async Task CancelingTwice_RefundsOnlyOnce()
+    {
+        var (service, db) = CreateService(balance: 20m);
+        AddToCart(db, 2, 1);  // 3.50
+        var order = await service.CreateFromCartAsync(StudentId);
+
+        Assert.True(await service.UpdateStatusAsync(order.Id, "Canceled"));
+        Assert.False(await service.UpdateStatusAsync(order.Id, "Canceled"));
+
+        Assert.Equal(20m, db.Users.Find(StudentId).Balance);
+    }
+
+    [Fact]
+    public async Task CancelingAnOrder_PutsTheItemsBackInStock()
+    {
+        var (service, db) = CreateService();
+        AddToCart(db, 1, 3);
+        var order = await service.CreateFromCartAsync(StudentId);
+        Assert.Equal(97, db.Products.Find(1).Stock);
+
         await service.UpdateStatusAsync(order.Id, "Canceled");
 
+        Assert.Equal(100, db.Products.Find(1).Stock);
+    }
+
+    [Fact]
+    public async Task DeliveredOrders_CannotBeCancelledOrRefunded()
+    {
+        var (service, db) = CreateService(balance: 20m);
+        AddToCart(db, 2, 1);
+        var order = await service.CreateFromCartAsync(StudentId);
+        await service.UpdateStatusAsync(order.Id, "Ready");
+        await service.UpdateStatusAsync(order.Id, "Delivered", StaffId);
+
+        Assert.False(await service.UpdateStatusAsync(order.Id, "Canceled"));
         Assert.Equal(16.50m, db.Users.Find(StudentId).Balance);
     }
 
