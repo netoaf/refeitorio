@@ -146,7 +146,7 @@ INSERT INTO Users (UserNumber, Password, Name, Email, Phone, ProfileImage, Balan
 
 -- 3. Inserir Products (apenas os 4 produtos originais)
 INSERT INTO Products (Name, Description, Price, CategoryId, ImageUrl, IsAvailable, IsVegetarian, Stock, Calories, Protein, Carbs, Fat, Allergens) VALUES 
-('Coca-Cola', 'Refrigerante 330ml', 1.20, 1, '/images/coca_cola.png', 1, 1, 100, 139, 0, 35, 0, ''),
+('Refrigerante', 'Lata 330 ml', 1.20, 1, '/images/refrigerante.png', 1, 1, 100, 139, 0, 35, 0, ''),
 ('Sandwich de Frango', 'Sandwich com frango grelhado', 3.50, 2, '/images/sanduiche.png', 1, 0, 50, 280, 25, 30, 12, 'Glúten'),
 ('Salada Mista', 'Salada fresca com vegetais', 2.80, 3, '/images/salada.png', 1, 1, 30, 120, 5, 15, 8, ''),
 ('Chocolate', 'Barra de chocolate 50g', 1.50, 4, '/images/chocolate.png', 1, 1, 75, 230, 3, 25, 15, 'Lactose');
@@ -156,11 +156,11 @@ INSERT INTO WeeklyMenu (MenuDate, IsVegetarian, MainDishId, SoupId, DessertId, P
 ('2026-01-20', 0, 2, 3, 4, 8.50, 150),  -- Sandwich, Salada, Chocolate
 ('2026-01-20', 1, 3, 3, 4, 7.80, 150),  -- Salada, Salada, Chocolate
 ('2026-01-21', 0, 2, 3, 4, 8.80, 150),  -- Sandwich, Salada, Chocolate
-('2026-01-21', 1, 3, 3, 1, 8.00, 150),  -- Salada, Salada, Coca-Cola
+('2026-01-21', 1, 3, 3, 1, 8.00, 150),  -- Salada, Salada, Refrigerante
 ('2026-01-22', 0, 2, 3, 4, 8.50, 150),  -- Sandwich, Salada, Chocolate
-('2026-01-22', 1, 3, 3, 1, 7.80, 150),  -- Salada, Salada, Coca-Cola
+('2026-01-22', 1, 3, 3, 1, 7.80, 150),  -- Salada, Salada, Refrigerante
 ('2026-01-23', 0, 2, 3, 4, 8.80, 150),  -- Sandwich, Salada, Chocolate
-('2026-01-23', 1, 3, 3, 1, 8.00, 150);  -- Salada, Salada, Coca-Cola
+('2026-01-23', 1, 3, 3, 1, 8.00, 150);  -- Salada, Salada, Refrigerante
 
 -- 5. Inserir Tickets (pelo menos 5 registros)
 INSERT INTO Tickets (UserId, MenuId, ReservationDate, IsUsed, UsedAt, ValidatedByStaffId) VALUES
@@ -188,24 +188,24 @@ INSERT INTO Orders (UserId, OrderDate, TotalAmount, Status, DeliveredAt, Deliver
 
 -- 8. Inserir OrderItems (pelo menos 5 registros)
 INSERT INTO OrderItems (OrderId, ProductId, Quantity, UnitPrice) VALUES
-(1, 1, 2, 1.20),  -- 2 Coca-Colas
+(1, 1, 2, 1.20),  -- 2 Refrigerantes
 (1, 4, 3, 1.50),  -- 3 Chocolates
 (2, 2, 1, 3.50),  -- 1 Sandwich
-(2, 1, 1, 1.20),  -- 1 Coca-Cola
+(2, 1, 1, 1.20),  -- 1 Refrigerante
 (3, 3, 1, 2.80),  -- 1 Salada
 (3, 4, 2, 1.50),  -- 2 Chocolates
 (4, 2, 1, 3.50),  -- 1 Sandwich
-(4, 1, 4, 1.20),  -- 4 Coca-Colas
+(4, 1, 4, 1.20),  -- 4 Refrigerantes
 (5, 2, 1, 3.50),  -- 1 Sandwich
 (5, 3, 1, 2.80);  -- 1 Salada
 
 -- 9. Inserir Favorites (pelo menos 5 registros)
 INSERT INTO Favorites (UserId, ProductId, AddedAt) VALUES
-(2, 1, '2026-01-10 09:30:00'),  -- demo student favorita Coca-Cola
+(2, 1, '2026-01-10 09:30:00'),  -- demo student favorita Refrigerante
 (2, 2, '2026-01-10 09:30:00'),  -- demo student favorita Sandwich
 (2, 4, '2026-01-10 09:30:00'),  -- demo student favorita Chocolate
 (2, 3, '2026-01-12 14:15:00'),  -- demo student favorita Salada
-(3, 1, '2026-01-12 14:15:00');  -- demo staff favorita Coca-Cola
+(3, 1, '2026-01-12 14:15:00');  -- demo staff favorita Refrigerante
 
 -- Selects para cada tabela
 SELECT * FROM Users;

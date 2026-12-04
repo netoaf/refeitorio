@@ -36,10 +36,6 @@ namespace refeitorio.Controllers
             ViewBag.Total = cartResponse.Items?.Sum(c => c.UnitPrice * c.Quantity) ?? 0;
             ViewBag.HasSufficientBalance = cartResponse.HasSufficientBalance;
 
-            // Buscar histórico de pedidos do usuário (mais recentes primeiro)
-            var orders = await _orderService.GetUserOrdersAsync(studentId.Value);
-            ViewBag.RecentOrders = orders?.OrderByDescending(o => o.OrderDate).ToList() ?? new List<OrderDTO>();
-
             return View(cartResponse.Items ?? new List<CartItemViewModel>());
         }
 

@@ -64,8 +64,13 @@ app.UseSession();
 
 app.UseAuthorization();
 
+// "/" opens the login; "/Products" works without "/Index".
+app.MapControllerRoute(
+    name: "root",
+    pattern: "",
+    defaults: new { controller = "Auth", action = "Login" });
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Auth}/{action=Login}/{id?}");
+    pattern: "{controller=Auth}/{action=Index}/{id?}");
 
 app.Run();

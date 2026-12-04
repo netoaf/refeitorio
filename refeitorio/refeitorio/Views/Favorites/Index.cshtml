@@ -37,7 +37,7 @@ else
                                     Adicionar
                                 </button>
                             </form>
-                            <form method="post" asp-controller="Favorites" asp-action="Toggle" class="ajax-form-favorite">
+                            <form method="post" asp-controller="Favorites" asp-action="Toggle" class="favorite-remove-form">
                                 <input type="hidden" name="productId" value="@product.Id" />
                                 <button type="submit" class="btn btn-danger btn-sm btn-favorite" data-product-id="@product.Id">
                                     <span>❤️</span>
@@ -56,7 +56,7 @@ else
         document.addEventListener('DOMContentLoaded', function() {
             // Interceptar submit dos formulários de favoritos
             document.addEventListener('submit', function(e) {
-                const form = e.target.closest('.ajax-form-favorite');
+                const form = e.target.closest(".favorite-remove-form");
                 if (form) {
                     e.preventDefault();
                     const productId = form.querySelector('input[name="productId"]').value;

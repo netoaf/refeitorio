@@ -1,4 +1,4 @@
-﻿// POST AJAX com JSON
+// POST AJAX com JSON
 function ajaxPost(url, data) {
     return fetch(url, {
         method: 'POST',
@@ -21,13 +21,14 @@ function toggleFavorite(productId, button) {
     })
     .then(r => r.json())
     .then(data => {
-        button.classList.toggle('btn-danger', data.isFavorite);
-        button.classList.toggle('btn-outline-danger', !data.isFavorite);
-        button.innerHTML = data.isFavorite ? '<span>❤️</span>' : '<span>🤍</span>';
+        button.classList.toggle('is-on', data.isFavorite);
+        button.setAttribute('aria-pressed', data.isFavorite ? 'true' : 'false');
+        const icon = button.querySelector('i');
+        if (icon) icon.className = 'bi ' + (data.isFavorite ? 'bi-heart-fill' : 'bi-heart');
     })
     .catch(error => {
         console.error('Error toggling favorite:', error);
-        showAlert('danger', 'Erro ao atualizar favorito. Tente novamente.');
+        showAlert('danger', 'Não foi possível atualizar o favorito. Tenta outra vez.');
     });
 }
 
@@ -46,16 +47,17 @@ function addToCart(productId, button) {
     .then(r => r.json())
     .then(data => {
         updateCartCounter(data.cartCount);
+        const original = button.innerHTML;
         button.disabled = true;
-        button.textContent = 'Adicionado!';
+        button.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i><span class="label"> Adicionado</span>';
         setTimeout(() => {
             button.disabled = false;
-            button.textContent = 'Adicionar novamente';
+            button.innerHTML = original;
         }, 1000);
     })
     .catch(error => {
         console.error('Error adding to cart:', error);
-        showAlert('danger', 'Erro ao adicionar ao carrinho. Tente novamente.');
+        showAlert('danger', 'Não foi possível adicionar ao carrinho. Tenta outra vez.');
         button.disabled = false;
     });
 }
@@ -80,7 +82,7 @@ function updateQuantity(productId, change, price) {
     })
     .catch(error => {
         console.error('Error updating quantity:', error);
-        showAlert('danger', 'Erro ao atualizar quantidade. Tente novamente.');
+        showAlert('danger', 'Não foi possível atualizar a quantidade. Tenta outra vez.');
     });
 }
 
@@ -160,7 +162,7 @@ function handleAjaxForm(form, button) {
                 if (el) el.innerHTML = data.updateElement.content;
             }
         } else {
-            showAlert('danger', data.message || 'Erro ao processar pedido');
+            showAlert('danger', data.message || 'Não foi possível concluir.');
         }
         
         button.disabled = false;
@@ -168,7 +170,7 @@ function handleAjaxForm(form, button) {
     })
     .catch(error => {
         console.error('AJAX Error:', error);
-        showAlert('danger', 'Erro ao processar pedido. Tente novamente.');
+        showAlert('danger', 'Não foi possível concluir. Tenta outra vez.');
         button.disabled = false;
         button.innerHTML = originalText;
     });
@@ -183,7 +185,7 @@ function showAlert(type, message) {
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     `;
     
-    const container = document.querySelector('.container') || document.body;
+    const container = document.querySelector('.page-sheet') || document.querySelector('.container') || document.body;
     container.insertBefore(alertDiv, container.firstChild);
     
     setTimeout(() => alertDiv.remove(), 5000);

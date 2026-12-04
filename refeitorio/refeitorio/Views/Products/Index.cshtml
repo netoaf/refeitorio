@@ -1,175 +1,168 @@
 @model List<refeitorio.ViewModels.ProductViewModel>
 @{
     ViewData["Title"] = "Produtos";
-}
-<style>
-    * {
-        color: white !important;
-    }
-</style>
+    var pt = new System.Globalization.CultureInfo("pt-PT");
+    var categories = (ViewBag.Categories as IEnumerable<dynamic>)?.ToList() ?? new List<dynamic>();
+    var categoryNames = new Dictionary<int, string>();
+    foreach (var c in categories) { categoryNames[(int)c.Id] = (string)c.Name; }
+    int? selectedCategory = ViewBag.SelectedCategoryId;
+    string? search = ViewBag.Search;
+    var excluded = (ViewBag.ExcludeAllergens as List<string>) ?? new List<string>();
+    var allAllergens = (ViewBag.AllAllergens as List<string>) ?? new List<string>();
+    var favorites = (ViewBag.Favorites as List<int>) ?? new List<int>();
+    decimal? minPrice = ViewBag.MinPrice;
+    decimal? maxPrice = ViewBag.MaxPrice;
+    var activeFilters = excluded.Count + (minPrice.HasValue ? 1 : 0) + (maxPrice.HasValue ? 1 : 0);
 
-<div class="row mb-4">
-    <div class="col">
-        <h2>Produtos Disponíveis</h2>
+    // Keeps search and filters when switching category
+    string CategoryUrl(int? id)
+    {
+        var q = new List<string>();
+        if (id.HasValue) q.Add("categoryId=" + id.Value);
+        if (!string.IsNullOrEmpty(search)) q.Add("search=" + Uri.EscapeDataString(search));
+        foreach (var a in excluded) q.Add("excludeAllergens=" + Uri.EscapeDataString(a));
+        if (minPrice.HasValue) q.Add("minPrice=" + minPrice.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        if (maxPrice.HasValue) q.Add("maxPrice=" + maxPrice.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return Url.Action("Index", "Products") + (q.Count > 0 ? "?" + string.Join("&", q) : "");
+    }
+}
+
+<header class="page-head">
+    <div>
+        <h1 class="page-title">Produtos</h1>
+        <p class="page-sub">Escolhe o que te apetece e paga com o teu saldo.</p>
     </div>
-</div>
+</header>
 
 @if (TempData["Success"] != null)
 {
-    <div class="alert alert-success alert-dismissible fade show">
-        @TempData["Success"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+    <div class="alert alert-success alert-dismissible fade show">@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button></div>
 }
-
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger alert-dismissible fade show">
-        @TempData["Error"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+    <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button></div>
 }
 
-<!-- Filtros -->
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="get" asp-action="Index">
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <label class="form-label">Categoria</label>
-                    <select name="categoryId" class="form-select">
-                        <option value="">Todas</option>
-                        @if (ViewBag.Categories != null)
-                        {
-                            foreach (var category in ViewBag.Categories)
-                            {
-                                <option value="@category.Id" selected="@(ViewBag.SelectedCategoryId == category.Id)">
-                                    @category.Name
-                                </option>
-                            }
-                        }
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Pesquisar</label>
-                    <input type="text" name="search" class="form-control" placeholder="Nome do produto..." value="@ViewBag.Search" />
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Preço Mín.</label>
-                    <input type="number" name="minPrice" class="form-control" placeholder="€0.00" step="0.10" value="@ViewBag.MinPrice" />
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Preço Máx.</label>
-                    <input type="number" name="maxPrice" class="form-control" placeholder="€99.99" step="0.10" value="@ViewBag.MaxPrice" />
-                </div>
-                <div class="col-md-2 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
-                </div>
-            </div>
-            
-            <!-- Filtro de alergénios -->
-            <div class="mt-3">
-                <label class="form-label">Excluir produtos com:</label>
-                <div class="row">
-                    @if (ViewBag.AllAllergens != null)
+<form method="get" asp-action="Index" id="catalogue-filters">
+    @if (selectedCategory.HasValue)
+    {
+        <input type="hidden" name="categoryId" value="@selectedCategory" />
+    }
+    <div class="toolbar">
+        <nav class="chips" aria-label="Categorias">
+            <a class="chip @(selectedCategory == null ? "active" : "")" href="@CategoryUrl(null)" aria-current="@(selectedCategory == null ? "page" : null)">Todos</a>
+            @foreach (var c in categories)
+            {
+                var isActive = selectedCategory == (int)c.Id;
+                <a class="chip @(isActive ? "active" : "")" href="@CategoryUrl((int)c.Id)" aria-current="@(isActive ? "page" : null)">@c.Name</a>
+            }
+        </nav>
+        <div class="toolbar-search">
+            <label for="search" class="visually-hidden">Pesquisar produtos</label>
+            <input type="search" id="search" name="search" class="form-control" placeholder="Pesquisar, por exemplo sopa" value="@search" />
+            <button type="submit" class="btn btn-secondary" aria-label="Pesquisar"><i class="bi bi-search" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-secondary" data-bs-toggle="collapse" data-bs-target="#filter-panel" aria-expanded="@(activeFilters > 0 ? "true" : "false")" aria-controls="filter-panel">
+                <i class="bi bi-sliders" aria-hidden="true"></i> Filtros
+                @if (activeFilters > 0)
+                {
+                    <span class="filter-count">@activeFilters</span>
+                }
+            </button>
+        </div>
+    </div>
+
+    <div class="collapse @(activeFilters > 0 ? "show" : "")" id="filter-panel">
+        <div class="panel filter-panel">
+            <fieldset class="mb-3">
+                <legend>Esconder produtos que contenham</legend>
+                <div class="allergen-grid">
+                    @foreach (var allergen in allAllergens)
                     {
-                        foreach (var allergen in (List<string>)ViewBag.AllAllergens)
-                        {
-                            var isSelected = ViewBag.ExcludeAllergens != null && ((List<string>)ViewBag.ExcludeAllergens).Contains(allergen);
-                            <div class="col-md-3 col-6 mb-1">
-                                <div class="form-check">
-                                    <input type="checkbox" name="excludeAllergens" value="@allergen" 
-                                           class="form-check-input" id="exclude-@allergen.Replace(" ", "")" 
-                                           @(isSelected ? "checked" : "") />
-                                    <label class="form-check-label small" for="exclude-@allergen.Replace(" ", "")">@allergen</label>
-                                </div>
-                            </div>
-                        }
+                        var id = "exclude-" + allergen.Replace(" ", "");
+                        <div class="form-check">
+                            <input type="checkbox" name="excludeAllergens" value="@allergen" class="form-check-input" id="@id" @(excluded.Contains(allergen) ? "checked" : "") />
+                            <label class="form-check-label" for="@id">@allergen</label>
+                        </div>
                     }
                 </div>
+            </fieldset>
+            <div class="row g-2 align-items-end">
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="minPrice">Preço mínimo (€)</label>
+                    <input type="number" id="minPrice" name="minPrice" class="form-control" step="0.10" min="0" value="@minPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="maxPrice">Preço máximo (€)</label>
+                    <input type="number" id="maxPrice" name="maxPrice" class="form-control" step="0.10" min="0" value="@maxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                </div>
+                <div class="col-12 col-md-6 d-flex gap-2 justify-content-md-end">
+                    <a class="btn btn-secondary" href="@Url.Action("Index", "Products", selectedCategory.HasValue ? new { categoryId = selectedCategory } : null)">Limpar</a>
+                    <button type="submit" class="btn btn-primary">Aplicar filtros</button>
+                </div>
             </div>
-        </form>
+            <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle" aria-hidden="true"></i> Os alergénios vêm da ficha de cada produto. Em caso de alergia, confirma sempre no balcão.</p>
+        </div>
     </div>
-</div>
+</form>
 
-<!-- Products Grid -->
 @if (Model == null || Model.Count == 0)
 {
-    <div class="alert alert-info">
-        Nenhum produto encontrado com os filtros aplicados. (Total: @(Model?.Count ?? 0))
+    <div class="panel empty-state">
+        <img src="/images/sopa.png" alt="" />
+        <h2>Nenhum produto com estes filtros</h2>
+        <p class="mb-3">Experimenta outra categoria ou tira alguns filtros.</p>
+        <a class="btn btn-secondary" href="@Url.Action("Index", "Products")">Ver todos os produtos</a>
     </div>
 }
 else
 {
-    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+    <p class="result-count" aria-live="polite">@Model.Count @(Model.Count == 1 ? "produto" : "produtos")</p>
+    <div class="product-grid">
         @foreach (var product in Model)
         {
-            <div class="col">
-                <div class="card h-100">
-                    <img src="@product.ImageUrl?v=@DateTime.Now.ToString("yyyyMMdd")"
-                         class="card-img-top"
-                         alt="@product.Name"
-                         style="height: 200px; object-fit: contain; image-rendering: pixelated;" />
-
-                    <div class="card-body">
-                        <h5 class="card-title">@product.Name</h5>
-                        <p class="card-text text-muted small">@product.Description</p>
-                        <p class="card-text"><strong>€@product.Price.ToString("F2")</strong></p>
-                        
-                        @if (!string.IsNullOrEmpty(product.Allergens))
-                        {
-                            <div class="mb-2">
-                                @{
-                                    var allergenList = product.Allergens.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => a.Trim()).ToList();
-                                }
-                                @foreach (var allergen in allergenList.Take(3))
-                                {
-                                    <span class="badge bg-warning me-1 small">@allergen</span>
-                                }
-                                @if (allergenList.Count > 3)
-                                {
-                                    <span class="badge bg-secondary small">+@(allergenList.Count - 3)</span>
-                                }
-                            </div>
-                        }
-                        
-                        <div class="d-flex gap-2 align-items-center">
-                            @if (product.IsVegetarian)
-                            {
-                                <span class="badge bg-success">Vegetariano</span>
-                            }
-                            <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-outline-info">
-                                Ver Detalhes
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="card-footer">
-                        <div class="d-flex gap-2">
-                            <form method="post" asp-controller="Cart" asp-action="AddToCart" class="flex-grow-1 ajax-form-cart">
-                                <input type="hidden" name="productId" value="@product.Id" />
-                                <button type="submit" class="btn btn-primary w-100 btn-sm btn-add-cart" data-product-id="@product.Id">
-                                    Adicionar
-                                </button>
-                            </form>
-
-                            <form method="post" asp-controller="Favorites" asp-action="Toggle" class="ajax-form-favorite">
-                                <input type="hidden" name="productId" value="@product.Id" />
-                                <button type="submit" class="btn @(ViewBag.Favorites != null && ViewBag.Favorites.Contains(product.Id) ? "btn-danger" : "btn-outline-danger") btn-sm btn-favorite" data-product-id="@product.Id">
-                                    @if (ViewBag.Favorites != null && ViewBag.Favorites.Contains(product.Id))
-                                    {
-                                        <span>❤️</span>
-                                    }
-                                    else
-                                    {
-                                        <span>🤍</span>
-                                    }
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+            var isFavorite = favorites.Contains(product.Id);
+            var allergenList = string.IsNullOrWhiteSpace(product.Allergens)
+                ? new List<string>()
+                : product.Allergens.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => a.Trim()).ToList();
+            var detailsUrl = Url.Action("Details", "Products", new { id = product.Id });
+            <article class="product-card">
+                <a href="@detailsUrl" class="slot" tabindex="-1" aria-hidden="true">
+                    <img src="@product.ImageUrl" alt="" loading="lazy" width="256" height="256" />
+                </a>
+                <span class="product-cat">@(categoryNames.TryGetValue(product.CategoryId, out var cn) ? cn : "")</span>
+                <h2 class="product-name"><a href="@detailsUrl">@product.Name</a></h2>
+                <p class="product-desc">@product.Description</p>
+                <div class="product-tags">
+                    @if (product.IsVegetarian)
+                    {
+                        <span class="tag tag-veg">Vegetariano</span>
+                    }
+                    @foreach (var allergen in allergenList.Take(2))
+                    {
+                        <span class="tag tag-allergen">@allergen</span>
+                    }
+                    @if (allergenList.Count > 2)
+                    {
+                        <span class="tag" title="@string.Join(", ", allergenList.Skip(2))">+@(allergenList.Count - 2)</span>
+                    }
                 </div>
-            </div>
+                <div class="product-foot">
+                    <span class="price">@product.Price.ToString("C", pt)</span>
+                    <form method="post" asp-controller="Favorites" asp-action="Toggle" class="ajax-form-favorite">
+                        <input type="hidden" name="productId" value="@product.Id" />
+                        <button type="submit" class="btn-icon btn-favorite @(isFavorite ? "is-on" : "")" data-product-id="@product.Id"
+                                aria-pressed="@(isFavorite ? "true" : "false")" aria-label="Favorito: @product.Name">
+                            <i class="bi @(isFavorite ? "bi-heart-fill" : "bi-heart")" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                    <form method="post" asp-controller="Cart" asp-action="AddToCart" class="ajax-form-cart">
+                        <input type="hidden" name="productId" value="@product.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm btn-add-cart" data-product-id="@product.Id" aria-label="Adicionar @product.Name ao carrinho">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i><span class="label"> Adicionar</span>
+                        </button>
+                    </form>
+                </div>
+            </article>
         }
     </div>
 }

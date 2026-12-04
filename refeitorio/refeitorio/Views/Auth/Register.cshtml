@@ -1,26 +1,31 @@
-﻿@{
+@{
     ViewData["Title"] = "Registar";
     Layout = null;
 }
 
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <partial name="_AntiforgeryFetch" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Bar Virtual</title>
+    <title>@ViewData["Title"] · Refeitório</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="bg-light">
+<body class="auth-page">
     <div class="container">
-        <div class="row justify-content-center mt-5">
+        <div class="row justify-content-center">
             <div class="col-md-6 col-lg-4">
-                <div class="card shadow">
+                <div class="card auth-card">
                     <div class="card-body p-4">
-                        <h2 class="text-center mb-4">Bar Virtual</h2>
-                        <h5 class="text-center text-muted mb-4">Criar Conta</h5>
+                        <div class="auth-brand">
+                            <span class="brand-mark" aria-hidden="true"><i class="bi bi-cup-hot-fill"></i></span>
+                            <span>Refeitório</span>
+                        </div>
+                        <h1 class="h5 text-center text-muted mb-4">Criar conta</h1>
 
                         @if (ViewBag.Error != null)
                         {
@@ -37,7 +42,7 @@
                                 <input type="text" class="form-control" id="userNumber" name="userNumber" required />
                             </div>
                             <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
+                                <label for="password" class="form-label">Palavra-passe</label>
                                 <input type="password" class="form-control" id="password" name="password" required />
                             </div>
                             <button type="submit" class="btn btn-success w-100">Criar Conta</button>
