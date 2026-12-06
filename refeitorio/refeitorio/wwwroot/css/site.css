@@ -72,12 +72,18 @@ small, .small { font-size: .875rem; }
 
 :focus-visible { outline: 2px solid var(--r-green); outline-offset: 2px; }
 
-/* Pixel scene behind the student pages and the login */
-body.has-scene { background: var(--r-bg) url('/images/background.webp') center / cover fixed no-repeat; }
-body.auth-page { background: #1c2321 url('/images/login.webp') center / cover fixed no-repeat; }
+/* Original pixel art, drawn for this app and kept still so it stays calm:
+   a tile pattern behind the student pages, a canteen at late afternoon behind the login. */
+body.has-scene {
+    background: var(--r-bg) url('/images/azulejos.png') repeat;
+    background-size: 96px 96px;
+    image-rendering: pixelated;
+}
+body.auth-page {
+    background: var(--r-bg) url('/images/cantina.png') center bottom / cover no-repeat fixed;
+    image-rendering: pixelated;
+}
 @media (prefers-reduced-motion: reduce) {
-    body.has-scene { background-image: url('/images/background-still.png'); }
-    body.auth-page { background-image: url('/images/login-still.png'); }
     *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
