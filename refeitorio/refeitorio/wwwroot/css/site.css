@@ -72,16 +72,14 @@ small, .small { font-size: .875rem; }
 
 :focus-visible { outline: 2px solid var(--r-green); outline-offset: 2px; }
 
-/* Original pixel art, drawn for this app and kept still so it stays calm:
-   a tile pattern behind the student pages, a canteen at late afternoon behind the login. */
-body.has-scene {
-    background: var(--r-bg) url('/images/azulejos.png') repeat;
-    background-size: 96px 96px;
-    image-rendering: pixelated;
+/* Background: a school canteen at late afternoon (original artwork generated with
+   Canva for this app). It frames the login and the student pages; the content
+   sits on a solid sheet so it stays readable. */
+body.has-scene, body.auth-page {
+    background: #e9c9a8 url('/images/cantina-fim-de-tarde.webp') center / cover fixed no-repeat;
 }
-body.auth-page {
-    background: var(--r-bg) url('/images/cantina.png') center bottom / cover no-repeat fixed;
-    image-rendering: pixelated;
+@media (max-width: 767.98px) {
+    body.has-scene, body.auth-page { background-image: url('/images/cantina-fim-de-tarde-small.webp'); }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
