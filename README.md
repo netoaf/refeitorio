@@ -39,7 +39,7 @@ A light, readable interface with a pixel-art identity ("Cantina Pixel"). The pix
 
 - One job per colour: green for actions, amber for money and pending, red for delete and errors, blue for information. Every text pair passes WCAG AA.
 - The thick pixel frame and hard shadow are reserved for product cards, the main button and the balance/cart HUD. The pixel font is used only for the logo, page titles and the HUD.
-- Product sprites share one scale; the canteen scene frames the student pages and stops animating for `prefers-reduced-motion`.
+- Product sprites share one scale. The background is an original illustration of a school canteen at late afternoon, generated with Canva for this app (95 KB WebP, 38 KB on phones).
 - Phones get compact one-column product cards and one day of the menu at a time.
 
 ## Architecture
