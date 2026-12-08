@@ -44,18 +44,19 @@ namespace refeitorio.Services
             return null;
         }
 
-        public async Task<UserViewModel> CreateUserAsync(UserViewModel user)
+        // Creates an account through POST /api/Users. Returns the API's message when it refuses.
+        public async Task<(UserViewModel User, string Error)> CreateUserAsync(UserViewModel user, string password)
         {
             var httpClient = _httpClientFactory.CreateClient("ApiClient");
-            var content = new StringContent(JsonSerializer.Serialize(user), Encoding.UTF8, "application/json");
+            var payload = new { user.UserNumber, Password = password, user.Name, user.Email, user.Phone, user.UserType };
+            var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
             var response = await httpClient.PostAsync($"{_baseUrl}/Users", content);
-            
+
             if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<UserViewModel>();
-            }
-            
-            return null;
+                return (await response.Content.ReadFromJsonAsync<UserViewModel>(), null);
+
+            var message = (await response.Content.ReadAsStringAsync()).Trim('"');
+            return (null, string.IsNullOrWhiteSpace(message) || message.StartsWith("{") ? "Não foi possível criar a conta." : message);
         }
 
         public async Task<bool> UpdateUserAsync(UserViewModel user)
@@ -239,26 +240,31 @@ namespace refeitorio.Services
             return null;
         }
 
-        public async Task<WeeklyMenuItemViewModel> CreateWeeklyMenuItemAsync(WeeklyMenuItemViewModel menuItem)
+        // The API expects ids for soup, main and dessert, not the nested products.
+        private static object MenuPayload(WeeklyMenuItemViewModel m, int mainDishId, int? soupId, int? dessertId) => new
+        {
+            MenuDate = m.MenuDate.Date,
+            m.IsVegetarian,
+            MainDishId = mainDishId,
+            SoupId = soupId,
+            DessertId = dessertId,
+            m.Price,
+            MaxReservations = m.MaxReservations
+        };
+
+        public async Task<bool> CreateWeeklyMenuItemAsync(WeeklyMenuItemViewModel menuItem, int mainDishId, int? soupId, int? dessertId)
         {
             var httpClient = _httpClientFactory.CreateClient("ApiClient");
-            var content = new StringContent(JsonSerializer.Serialize(menuItem), Encoding.UTF8, "application/json");
+            var content = new StringContent(JsonSerializer.Serialize(MenuPayload(menuItem, mainDishId, soupId, dessertId)), Encoding.UTF8, "application/json");
             var response = await httpClient.PostAsync($"{_baseUrl}/WeeklyMenu", content);
-            
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<WeeklyMenuItemViewModel>();
-            }
-            
-            return null;
+            return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> UpdateWeeklyMenuItemAsync(WeeklyMenuItemViewModel menuItem)
+        public async Task<bool> UpdateWeeklyMenuItemAsync(WeeklyMenuItemViewModel menuItem, int mainDishId, int? soupId, int? dessertId)
         {
             var httpClient = _httpClientFactory.CreateClient("ApiClient");
-            var content = new StringContent(JsonSerializer.Serialize(menuItem), Encoding.UTF8, "application/json");
+            var content = new StringContent(JsonSerializer.Serialize(MenuPayload(menuItem, mainDishId, soupId, dessertId)), Encoding.UTF8, "application/json");
             var response = await httpClient.PutAsync($"{_baseUrl}/WeeklyMenu/{menuItem.Id}", content);
-            
             return response.IsSuccessStatusCode;
         }
 

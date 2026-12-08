@@ -1,0 +1,97 @@
+@model refeitorio.ViewModels.ProductViewModel
+@{
+    var editing = Model.Id > 0;
+    var pt = new System.Globalization.CultureInfo("pt-PT");
+    var chosen = (Model.Allergens ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var categories = (ViewBag.Categories as IEnumerable<refeitorio.ViewModels.CategoryViewModel>) ?? Enumerable.Empty<refeitorio.ViewModels.CategoryViewModel>();
+}
+
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+<form method="post" asp-action="@(editing ? "EditProduct" : "CreateProduct")" class="panel form-narrow">
+    @if (editing)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label class="form-label" for="Name">Nome</label>
+            <input type="text" id="Name" name="Name" class="form-control" value="@Model.Name" required maxlength="100" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="CategoryId">Categoria</label>
+            <select id="CategoryId" name="CategoryId" class="form-select" required>
+                <option value="">Escolher…</option>
+                @foreach (var c in categories)
+                {
+                    <option value="@c.Id" selected="@(c.Id == Model.CategoryId)">@c.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="Description">Descrição</label>
+            <textarea id="Description" name="Description" class="form-control" rows="2" required>@Model.Description</textarea>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="Price">Preço (€)</label>
+            <input type="text" inputmode="decimal" id="Price" name="Price" class="form-control" value="@(Model.Price > 0 ? Model.Price.ToString("0.00", pt) : "")" placeholder="1,20" pattern="^\d+([.,]\d{1,2})?$" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="Stock">Stock</label>
+            <input type="number" id="Stock" name="Stock" class="form-control" min="0" step="1" value="@Model.Stock" />
+        </div>
+        <div class="col-md-4 d-flex flex-column justify-content-end gap-1">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="IsAvailable" name="IsAvailable" value="true" @(Model.IsAvailable || !editing ? "checked" : "") />
+                <label class="form-check-label" for="IsAvailable">À venda</label>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="IsVegetarian" name="IsVegetarian" value="true" @(Model.IsVegetarian ? "checked" : "") />
+                <label class="form-check-label" for="IsVegetarian">Vegetariano</label>
+            </div>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="ImageUrl">Imagem</label>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="slot slot-sm"><img id="image-preview" src="@Model.ImageUrl" alt="" width="40" height="40" @(string.IsNullOrEmpty(Model.ImageUrl) ? "hidden" : "") onerror="this.hidden = true" /></span>
+                <input type="text" id="ImageUrl" name="ImageUrl" class="form-control" value="@Model.ImageUrl" placeholder="/images/banana.png" />
+            </div>
+            <small class="text-muted">Caminho dentro do site ou endereço completo. Pode ficar vazio.</small>
+        </div>
+    </div>
+
+    <h2 class="section-title mt-4">Por porção</h2>
+    <div class="row g-3">
+        @foreach (var (name, label, value, step) in new[] { ("Calories", "Calorias (kcal)", Model.Calories.ToString(System.Globalization.CultureInfo.InvariantCulture), "1"), ("Protein", "Proteína (g)", Model.Protein.ToString(System.Globalization.CultureInfo.InvariantCulture), "0.1"), ("Carbs", "Hidratos (g)", Model.Carbs.ToString(System.Globalization.CultureInfo.InvariantCulture), "0.1"), ("Fat", "Gordura (g)", Model.Fat.ToString(System.Globalization.CultureInfo.InvariantCulture), "0.1") })
+        {
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="@name">@label</label>
+                <input type="number" id="@name" name="@name" class="form-control" min="0" step="@step" value="@value" />
+            </div>
+        }
+    </div>
+
+    <h2 class="section-title mt-4">Alergénios</h2>
+    <div class="allergen-grid">
+        @foreach (var allergen in refeitorio.ViewModels.AllergenTypes.All)
+        {
+            var id = "allergen-" + allergen.Replace(" ", "");
+            <div class="form-check">
+                <input type="checkbox" name="allergens" value="@allergen" class="form-check-input" id="@id" @(chosen.Contains(allergen) ? "checked" : "") />
+                <label class="form-check-label" for="@id">@allergen</label>
+            </div>
+        }
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">@(editing ? "Guardar alterações" : "Criar produto")</button>
+        <a asp-action="Products" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+
+<script>
+    document.getElementById('ImageUrl').addEventListener('change', e => {
+        const img = document.getElementById('image-preview'), v = e.target.value.trim();
+        img.hidden = !v; if (v) img.src = v;
+    });
+</script>

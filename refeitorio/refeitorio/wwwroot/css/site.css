@@ -559,6 +559,24 @@ details.history-row[open] > summary.order-row { border: 0; border-bottom: 1px da
     .queue-count { display: inline-block; min-width: 1.4rem; padding: 0 .3rem; border-radius: 3px; background: var(--r-amber); color: #241a00; }
 }
 
+/* ---------- Admin ---------- */
+.stat small { display: block; color: var(--r-muted); font-size: .82rem; margin-top: .15rem; }
+.stat-link { text-decoration: none; color: var(--r-text); transition: border-color .12s ease; }
+.stat-link:hover { border-color: var(--r-ink); color: var(--r-text); }
+.admin-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .75rem; }
+.admin-link {
+    display: flex; gap: .85rem; align-items: center;
+    background: var(--r-surface); border: 2px solid var(--r-ink); border-radius: var(--r-radius);
+    box-shadow: var(--r-pixel-shadow-sm); padding: .9rem 1rem; color: var(--r-text); text-decoration: none;
+}
+.admin-link:hover { background: var(--r-surface-2); color: var(--r-text); }
+.admin-link i { font-size: 1.5rem; color: var(--r-green); }
+.admin-link strong { display: block; }
+.admin-link small { color: var(--r-muted); }
+.form-narrow { max-width: 46rem; }
+.slot-sm { width: 2.75rem; flex: none; }
+.validation-summary-valid { display: none; }
+
 /* ---------- Toasts ---------- */
 .toast { border-radius: var(--r-radius); box-shadow: var(--r-soft-shadow); }
 

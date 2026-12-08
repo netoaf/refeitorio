@@ -19,7 +19,7 @@ warning CS8618: Non-nullable property must contain a non-null value.
 
 ### API Has No Authentication
 **Issue**: Login returns the user, but API endpoints do not require a token. Role checks happen in the MVC layer only.
-**Impact**: Anyone who can reach the API can call it directly. Fine for a local school project, not for production.
+**Impact**: Anyone who can reach the API can call it directly, including `POST /api/Users` and `PUT /api/Users/{id}`, which can create an account or change a role to Admin. Fine for a local school project, not for production.
 **Next step**: JWT or cookie auth with `[Authorize(Roles = ...)]` on the API controllers.
 
 ### Profile Image Fallback System
