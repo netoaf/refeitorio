@@ -88,7 +88,7 @@ namespace refeitorio.Controllers
             ViewBag.MaxPrice = maxPrice;
             ViewBag.Allergens = allergens;
 
-            // Obter favoritos do usuário
+            // Obter favoritos do utilizador
             var favorites = await _favoriteService.GetUserFavorites(studentId.Value);
             ViewBag.Favorites = favorites.Select(f => f.ProductId).ToList();
 

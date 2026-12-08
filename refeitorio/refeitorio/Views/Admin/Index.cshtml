@@ -13,7 +13,7 @@
 </header>
 
 <div class="stat-row">
-    <a class="stat stat-link" asp-action="Students"><span>Alunos</span><strong>@ViewBag.Students</strong><small>@ViewBag.Staff funcionários · @ViewBag.Admins admin</small></a>
+    <a class="stat stat-link" asp-action="Students"><span>Alunos</span><strong>@ViewBag.Students</strong><small>@ViewBag.Staff @((int)ViewBag.Staff == 1 ? "funcionário" : "funcionários") · @ViewBag.Admins @((int)ViewBag.Admins == 1 ? "admin" : "admins")</small></a>
     <a class="stat stat-link" asp-action="Products"><span>Produtos</span><strong>@ViewBag.Products</strong><small class="@(lowStock > 0 ? "text-warning fw-bold" : "")">@(lowStock == 0 ? "Stock em ordem" : $"{lowStock} com pouco stock")</small></a>
     <a class="stat stat-link" asp-controller="Staff" asp-action="Orders"><span>Pedidos por aprovar</span><strong>@pending</strong><small>@(pending == 0 ? "Nada em espera" : "A aguardar o funcionário")</small></a>
     <a class="stat stat-link" asp-action="WeeklyMenu"><span>Ementa publicada</span><strong>@menuDays/5</strong><small>Semana de @week.ToString("d 'de' MMMM", pt)</small></a>

@@ -108,8 +108,8 @@ namespace refeitorio.Controllers
 
             if (response == null)
             {
-                if (isAjax) return Json(new { success = false, message = "Erro ao atualizar quantidade." });
-                TempData["Error"] = "Erro ao atualizar quantidade.";
+                if (isAjax) return Json(new { success = false, message = "Não foi possível atualizar a quantidade." });
+                TempData["Error"] = "Não foi possível atualizar a quantidade.";
                 return RedirectToAction("Index");
             }
 
@@ -118,7 +118,7 @@ namespace refeitorio.Controllers
             var items = updatedCart.Items ?? new List<CartItemViewModel>();
             var updatedItem = items.FirstOrDefault(i => i.Id == cartItemId);
             
-            // Obter usuário para saldo atualizado
+            // Obter utilizador para saldo atualizado
             var user = await _authService.GetUserById(studentId.Value);
 
             if (isAjax)
@@ -161,7 +161,7 @@ namespace refeitorio.Controllers
             var response = await _cartService.RemoveFromCart(cartItemId, studentId.Value);
 
             if (response == null)
-                return isAjax ? Json(new { success = false, message = "Erro ao remover item" }) : RedirectToAction("Index");
+                return isAjax ? Json(new { success = false, message = "Não foi possível remover o produto." }) : RedirectToAction("Index");
             
             // Obter o carrinho atualizado
             var cartResponse = await _cartService.GetCart(studentId.Value);
@@ -203,7 +203,7 @@ namespace refeitorio.Controllers
             
             if (!cartResponse.HasSufficientBalance)
             {
-                var msg = "Saldo insuficiente!";
+                var msg = "Saldo insuficiente.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index");
@@ -222,9 +222,9 @@ namespace refeitorio.Controllers
                 return RedirectToAction("Index");
             }
 
-            // Obter o saldo atualizado do usuário
+            // Obter o saldo atualizado do utilizador
             var user = await _authService.GetUserById(studentId.Value);
-            var successMsg = $"Compra realizada com sucesso! Novo saldo: €{user?.Balance ?? 0:F2}";
+            var successMsg = $"Compra feita. Saldo: {(user?.Balance ?? 0).ToString("C", new System.Globalization.CultureInfo("pt-PT"))}";
             
             if (isAjax)
                 return Json(new { 

@@ -22,13 +22,13 @@ namespace refeitorio.Controllers
                 return RedirectToAction("Login", "Auth");
             }
 
-            // Obter usuário para exibir informações no cabeçalho
+            // Obter utilizador para exibir informações no cabeçalho
             var user = await _authService.GetUserById(studentId.Value);
             ViewBag.StudentName = user?.Name;
             ViewBag.Balance = user?.Balance;
             ViewBag.ProfileImage = user?.ProfileImage;
 
-            // Obter pedidos do usuário
+            // Obter pedidos do utilizador
             var orders = await _orderService.GetUserOrdersAsync(studentId.Value);
             return View(orders);
         }

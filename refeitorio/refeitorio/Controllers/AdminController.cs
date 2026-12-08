@@ -23,7 +23,7 @@ namespace refeitorio.Controllers
         {
             if (!await IsAdmin())
             {
-                TempData["Error"] = "Acesso negado. Apenas administradores podem aceder a esta área.";
+                TempData["Error"] = "Acesso negado. Esta área é só para administradores.";
                 context.Result = RedirectToAction("Index", "Products");
                 return;
             }
@@ -43,7 +43,7 @@ namespace refeitorio.Controllers
         {
             if (!await IsAdmin())
             {
-                TempData["Error"] = "Acesso negado. Apenas administradores podem acessar esta área.";
+                TempData["Error"] = "Acesso negado. Esta área é só para administradores.";
                 return RedirectToAction("Index", "Home");
             }
             
@@ -85,7 +85,7 @@ namespace refeitorio.Controllers
         {
             if (!await IsAdmin())
             {
-                TempData["Error"] = "Acesso negado. Apenas administradores podem acessar esta área.";
+                TempData["Error"] = "Acesso negado. Esta área é só para administradores.";
                 return RedirectToAction("Index", "Home");
             }
             
@@ -247,7 +247,7 @@ namespace refeitorio.Controllers
             
             if (createdProduct == null)
             {
-                ModelState.AddModelError("", "Erro ao criar produto");
+                ModelState.AddModelError("", "Não foi possível criar o produto.");
                 ViewBag.Categories = await _adminService.GetAllCategoriesAsync();
                 return View(product);
             }
@@ -273,7 +273,7 @@ namespace refeitorio.Controllers
             
             if (!success)
             {
-                ModelState.AddModelError("", "Erro ao atualizar produto");
+                ModelState.AddModelError("", "Não foi possível guardar o produto.");
                 ViewBag.Categories = await _adminService.GetAllCategoriesAsync();
                 return View(product);
             }
@@ -325,7 +325,7 @@ namespace refeitorio.Controllers
             
             if (createdCategory == null)
             {
-                ModelState.AddModelError("", "Erro ao criar categoria");
+                ModelState.AddModelError("", "Não foi possível criar a categoria.");
                 return View(category);
             }
             
@@ -357,7 +357,7 @@ namespace refeitorio.Controllers
         {
             if (!await IsAdmin())
             {
-                TempData["Error"] = "Acesso negado. Apenas administradores podem acessar esta área.";
+                TempData["Error"] = "Acesso negado. Esta área é só para administradores.";
                 return RedirectToAction("Index", "Home");
             }
             

@@ -30,7 +30,7 @@ namespace refeitorio.Controllers
             // Verifica se os dados de login foram fornecidos
             if (string.IsNullOrEmpty(userNumber) || string.IsNullOrEmpty(password))
             {
-                ViewBag.Error = "Número de usuário e senha são obrigatórios";
+                ViewBag.Error = "Escreve o número e a palavra-passe.";
                 return View();
             }
 
@@ -48,14 +48,14 @@ namespace refeitorio.Controllers
                     try 
                     {
                         HttpContext.Session.SetInt32("StudentId", user.Id);
-                        HttpContext.Session.SetString("StudentName", user.Name ?? "Usuário");
+                        HttpContext.Session.SetString("StudentName", user.Name ?? "Utilizador");
                         HttpContext.Session.SetString("UserType", user.UserType ?? "Student");
                         
                         Console.WriteLine($"Login successful: UserType={user.UserType}");
                         
                         if (isAjax)
                             // Em AJAX devolvemos JSON com info e URL para redirecionamento no cliente
-                            return Json(new { success = true, message = "Login realizado com sucesso!", redirect = Url.Action("Index", "Products") });
+                            return Json(new { success = true, message = "Sessão iniciada.", redirect = Url.Action("Index", "Products") });
                         
                         return RedirectToAction("Index", "Products");
                     }
@@ -63,9 +63,9 @@ namespace refeitorio.Controllers
                     {
                         Console.WriteLine($"Erro ao processar login: {ex.Message}");
                         if (isAjax)
-                            return Json(new { success = false, message = "Erro ao processar login. Tente novamente." });
+                            return Json(new { success = false, message = "Não foi possível entrar. Tenta outra vez." });
                             
-                        ViewBag.Error = "Erro ao processar login. Tente novamente.";
+                        ViewBag.Error = "Não foi possível entrar. Tenta outra vez.";
                         return View();
                     }
                 }
@@ -82,9 +82,9 @@ namespace refeitorio.Controllers
                 Console.WriteLine($"Erro no processo de login: {ex.Message}");
                 
                 if (isAjax)
-                    return Json(new { success = false, message = "Ocorreu um erro durante o login. Tente novamente." });
+                    return Json(new { success = false, message = "Não foi possível entrar. Tenta outra vez." });
                     
-                ViewBag.Error = "Ocorreu um erro durante o login. Tente novamente.";
+                ViewBag.Error = "Não foi possível entrar. Tenta outra vez.";
                 return View();
             }
         }
@@ -101,7 +101,7 @@ namespace refeitorio.Controllers
                 // Verifica se os dados obrigatórios foram fornecidos
                 if (string.IsNullOrEmpty(userNumber) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(name))
                 {
-                    ViewBag.Error = "Número de usuário, senha e nome são obrigatórios";
+                    ViewBag.Error = "Preenche o nome, o número e a palavra-passe.";
                     return View();
                 }
                 
@@ -115,20 +115,20 @@ namespace refeitorio.Controllers
                 {
                     if (isAjax)
                         // Se pedido for assíncrono devolvemos mensagem sem recarregar
-                        return Json(new { success = false, message = "Este número de usuário já existe. Escolhe outro." });
+                        return Json(new { success = false, message = "Esse número já tem conta. Escolhe outro." });
                     
-                    ViewBag.Error = "Este número de usuário já existe. Escolhe outro.";
+                    ViewBag.Error = "Esse número já tem conta. Escolhe outro.";
                     return View();
                 }
 
                 try {
                     HttpContext.Session.SetInt32("StudentId", user.Id);
-                    HttpContext.Session.SetString("StudentName", user.Name ?? "Usuário");
+                    HttpContext.Session.SetString("StudentName", user.Name ?? "Utilizador");
                     HttpContext.Session.SetString("UserType", user.UserType ?? "Student");
                     
                     if (isAjax)
                         // Sucesso em AJAX devolve JSON com mensagem e rota de destino
-                        return Json(new { success = true, message = "Conta criada com sucesso!", redirect = Url.Action("Index", "Products") });
+                        return Json(new { success = true, message = "Conta criada.", redirect = Url.Action("Index", "Products") });
                     
                     return RedirectToAction("Index", "Products");
                 }
@@ -136,9 +136,9 @@ namespace refeitorio.Controllers
                 {
                     Console.WriteLine($"Erro ao processar registro: {ex.Message}");
                     if (isAjax)
-                        return Json(new { success = false, message = "Erro ao processar registro. Tente novamente." });
+                        return Json(new { success = false, message = "Não foi possível criar a conta. Tenta outra vez." });
                         
-                    ViewBag.Error = "Erro ao processar registro. Tente novamente.";
+                    ViewBag.Error = "Não foi possível criar a conta. Tenta outra vez.";
                     return View();
                 }
             }
@@ -148,9 +148,9 @@ namespace refeitorio.Controllers
                 
                 bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
                 if (isAjax)
-                    return Json(new { success = false, message = "Ocorreu um erro durante o registro. Tente novamente." });
+                    return Json(new { success = false, message = "Não foi possível criar a conta. Tenta outra vez." });
                     
-                ViewBag.Error = "Ocorreu um erro durante o registro. Tente novamente.";
+                ViewBag.Error = "Não foi possível criar a conta. Tenta outra vez.";
                 return View();
             }
         }

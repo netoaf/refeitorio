@@ -23,7 +23,7 @@ namespace refeitorio.Controllers
         {
             if (!await IsStaffOrAdmin())
             {
-                TempData["Error"] = "Acesso negado. Apenas funcionários podem aceder a esta área.";
+                TempData["Error"] = "Acesso negado. Esta área é só para funcionários e administradores.";
                 context.Result = RedirectToAction("Index", "Products");
                 return;
             }
@@ -50,7 +50,7 @@ namespace refeitorio.Controllers
             var user = await _authService.GetUserById(staffId.Value);
             if (user == null || !await IsStaffOrAdmin())
             {
-                TempData["Error"] = "Acesso negado. Apenas funcionários e administradores podem acessar esta página.";
+                TempData["Error"] = "Acesso negado. Esta área é só para funcionários e administradores.";
                 return RedirectToAction("Index", "Products");
             }
 
@@ -84,10 +84,10 @@ namespace refeitorio.Controllers
             
             if (success)
             {
-                return Json(new { success = true, message = "Pedido aprovado e marcado como pronto!" });
+                return Json(new { success = true, message = "Pedido aprovado e pronto a levantar." });
             }
 
-            return Json(new { success = false, message = "Erro ao aprovar pedido" });
+            return Json(new { success = false, message = "Não foi possível aprovar o pedido." });
         }
 
         [HttpPost]
@@ -109,10 +109,10 @@ namespace refeitorio.Controllers
             
             if (success)
             {
-                return Json(new { success = true, message = "Pedido entregue com sucesso!" });
+                return Json(new { success = true, message = "Pedido entregue." });
             }
 
-            return Json(new { success = false, message = "Erro ao entregar pedido" });
+            return Json(new { success = false, message = "Não foi possível marcar o pedido como entregue." });
         }
 
         [HttpPost]
@@ -131,7 +131,7 @@ namespace refeitorio.Controllers
                 return Json(new { success = true, message = "Pedido cancelado. Saldo devolvido ao utilizador." });
             }
 
-            return Json(new { success = false, message = "Erro ao cancelar pedido" });
+            return Json(new { success = false, message = "Não foi possível cancelar o pedido." });
         }
 
         public async Task<IActionResult> OrderHistory()
@@ -144,7 +144,7 @@ namespace refeitorio.Controllers
 
             if (!await IsStaffOrAdmin())
             {
-                TempData["Error"] = "Acesso negado. Apenas funcionários e administradores podem acessar esta página.";
+                TempData["Error"] = "Acesso negado. Esta área é só para funcionários e administradores.";
                 return RedirectToAction("Index", "Products");
             }
 
@@ -201,10 +201,10 @@ namespace refeitorio.Controllers
 
             if (success)
             {
-                return Json(new { success = true, message = "Stock atualizado com sucesso!" });
+                return Json(new { success = true, message = "Stock atualizado." });
             }
 
-            return Json(new { success = false, message = "Erro ao atualizar stock" });
+            return Json(new { success = false, message = "Não foi possível atualizar o stock." });
         }
 
         [HttpGet]
@@ -241,7 +241,7 @@ namespace refeitorio.Controllers
             
             if (!success)
             {
-                ModelState.AddModelError("", "Erro ao atualizar produto");
+                ModelState.AddModelError("", "Não foi possível guardar o produto.");
                 ViewBag.Categories = await _adminService.GetAllCategoriesAsync();
                 return View(product);
             }
@@ -296,10 +296,10 @@ namespace refeitorio.Controllers
             
             if (createdCategory == null)
             {
-                return BadRequest(new { success = false, message = "Erro ao criar categoria" });
+                return BadRequest(new { success = false, message = "Não foi possível criar a categoria." });
             }
             
-            return Json(new { success = true, message = "Categoria criada com sucesso!" });
+            return Json(new { success = true, message = "Categoria criada." });
         }
 
         [HttpPost]
@@ -316,11 +316,11 @@ namespace refeitorio.Controllers
             if (success)
             {
                 if (isAjax)
-                    return Json(new { success = true, message = "Categoria eliminada com sucesso!" });
+                    return Json(new { success = true, message = "Categoria apagada." });
             }
             else if (isAjax)
             {
-                return Json(new { success = false, message = "Categoria não encontrada ou erro ao eliminar!" });
+                return Json(new { success = false, message = "Não foi possível apagar a categoria. Confirma que não tem produtos." });
             }
             
             return RedirectToAction("Categories");

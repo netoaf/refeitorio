@@ -68,7 +68,7 @@ namespace refeitorio.Controllers
             var daysOfWeek = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
             var now = DateTime.Now;
 
-            // Obter tickets do usuário
+            // Obter tickets do utilizador
             var userTickets = await _menuTicketService.GetUserTicketsAsync(studentId.Value);
 
             // Preparar dicionário de produtos para cada dia da semana
@@ -141,7 +141,7 @@ namespace refeitorio.Controllers
 
             var today = DateTime.Today;
 
-            // Obter tickets do usuário via API
+            // Obter tickets do utilizador via API
             var tickets = await _menuTicketService.GetUserTicketsAsync(studentId.Value);
             
             // Ordenar os tickets
@@ -173,13 +173,13 @@ namespace refeitorio.Controllers
             // Verificar horário limite para compra de ticket
             if (targetDate.Date == today && now.Hour >= 10)
             {
-                var msg = "A compra de almoços só é permitida até às 10:00 do próprio dia!";
+                var msg = "Só dá para reservar almoço até às 10:00 do próprio dia.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
             }
 
-            // Obter tickets do usuário via API
+            // Obter tickets do utilizador via API
             var userTickets = await _menuTicketService.GetUserTicketsAsync(studentId.Value);
             
             // Verifica se já tem qualquer ticket para este dia (vegetariano OU regular)
@@ -188,7 +188,7 @@ namespace refeitorio.Controllers
             if (existingTicket != null)
             {
                 var tipoExistente = existingTicket.Menu.IsVegetarian ? "vegetariano" : "regular";
-                var msg = $"Já possui um ticket {tipoExistente} para este dia!";
+                var msg = $"Já tens uma reserva {tipoExistente} para este dia.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
@@ -200,7 +200,7 @@ namespace refeitorio.Controllers
 
             if (menuItem == null)
             {
-                var msg = "Menu não disponível para este dia!";
+                var msg = "Não há ementa para este dia.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
@@ -209,24 +209,24 @@ namespace refeitorio.Controllers
             // Verificar limite de tickets para este menu
             if (menuItem.CurrentTickets >= menuItem.MaxTickets)
             {
-                var msg = "Este menu está esgotado!";
+                var msg = "Este almoço está esgotado.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
             }
 
-            // Verificar saldo do usuário
+            // Verificar saldo do utilizador
             var user = await _authService.GetUserById(studentId.Value);
             if (user == null)
             {
-                var msg = "Usuário não encontrado!";
+                var msg = "Conta não encontrada.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
             }
 
             if (user.Balance < menuItem.Price)
             {
-                var msg = "Saldo insuficiente!";
+                var msg = "Saldo insuficiente.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
@@ -237,16 +237,16 @@ namespace refeitorio.Controllers
 
             if (ticket == null)
             {
-                var msg = "Erro ao comprar ticket. Tente novamente.";
+                var msg = "Não foi possível reservar o almoço. Tenta outra vez.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
             }
 
-            // Obter o usuário atualizado para verificar o novo saldo
+            // Obter o utilizador atualizado para verificar o novo saldo
             user = await _authService.GetUserById(studentId.Value);
 
-            var successMsg = $"Ticket comprado com sucesso! Novo saldo: €{user.Balance:F2}";
+            var successMsg = $"Almoço reservado. Saldo: {user.Balance.ToString("C", new System.Globalization.CultureInfo("pt-PT"))}";
             
             if (isAjax)
                 // Fluxo assíncrono devolve payload para atualizar UI (mensagem, saldo, reload)
@@ -280,13 +280,13 @@ namespace refeitorio.Controllers
             // Verificar horário limite para cancelamento
             if (targetDate.Date == today && (now.Hour > 9 || (now.Hour == 9 && now.Minute > 30)))
             {
-                var msg = "O cancelamento só é permitido até às 09:30 do próprio dia!";
+                var msg = "Só dá para cancelar até às 09:30 do próprio dia.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
             }
 
-            // Obter tickets do usuário
+            // Obter tickets do utilizador
             var userTickets = await _menuTicketService.GetUserTicketsAsync(studentId.Value);
             var ticket = userTickets.FirstOrDefault(t =>
                 t.Menu != null &&
@@ -295,7 +295,7 @@ namespace refeitorio.Controllers
 
             if (ticket == null)
             {
-                var msg = "Ticket não encontrado!";
+                var msg = "Reserva não encontrada.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
@@ -309,7 +309,7 @@ namespace refeitorio.Controllers
 
             if (!success)
             {
-                var msg = "Erro ao cancelar ticket. Tente novamente.";
+                var msg = "Não foi possível cancelar a reserva. Tenta outra vez.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 TempData["Error"] = msg;
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
@@ -319,12 +319,12 @@ namespace refeitorio.Controllers
             var user = await _authService.GetUserById(studentId.Value);
             if (user == null)
             {
-                var msg = "Usuário não encontrado!";
+                var msg = "Conta não encontrada.";
                 if (isAjax) return Json(new { success = false, message = msg });
                 return RedirectToAction("Index", new { vegetarian = isVegetarian });
             }
 
-            var successMsg = $"Ticket cancelado com sucesso! Valor devolvido: €{ticketPrice:F2}. Novo saldo: €{user.Balance:F2}";
+            var successMsg = $"Reserva cancelada. Devolvemos {ticketPrice.ToString("C", new System.Globalization.CultureInfo("pt-PT"))}; saldo: {user.Balance.ToString("C", new System.Globalization.CultureInfo("pt-PT"))}";
             
             if (isAjax)
                 // Resposta em JSON para permitir feedback instantâneo no cliente

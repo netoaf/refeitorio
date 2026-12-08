@@ -70,14 +70,14 @@ namespace refeitorio.Controllers
             if (!decimal.TryParse(normalizedBalance, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal amount))
             {
                 return isAjax 
-                    ? Json(new { success = false, message = "Valor inválido. Use formato: 10.50 ou 10,50" })
+                    ? Json(new { success = false, message = "Valor inválido. Escreve, por exemplo, 10,50." })
                     : RedirectToAction("Index");
             }
 
             if (amount <= 0)
             {
                 return isAjax 
-                    ? Json(new { success = false, message = "O valor deve ser maior que zero" })
+                    ? Json(new { success = false, message = "O valor tem de ser maior que zero." })
                     : RedirectToAction("Index");
             }
 
@@ -85,11 +85,11 @@ namespace refeitorio.Controllers
             if (!success)
             {
                 return isAjax
-                    ? Json(new { success = false, message = "Erro ao adicionar saldo" })
+                    ? Json(new { success = false, message = "Não foi possível adicionar saldo." })
                     : RedirectToAction("Index");
             }
 
-            // Obter o usuário atualizado
+            // Obter o utilizador atualizado
             var user = await _authService.GetUserById(studentId.Value);
 
             if (isAjax)
@@ -101,7 +101,7 @@ namespace refeitorio.Controllers
                 });
             }
 
-            TempData["Success"] = $"Saldo adicionado com sucesso! Novo saldo: €{user.Balance:F2}";
+            TempData["Success"] = $"Saldo carregado. Saldo: {user.Balance.ToString("C", new System.Globalization.CultureInfo("pt-PT"))}";
             return RedirectToAction("Index");
         }
 
@@ -116,7 +116,7 @@ namespace refeitorio.Controllers
 
             if (profileImage == null || profileImage.Length == 0)
             {
-                return Json(new { success = false, message = "Nenhuma imagem selecionada" });
+                return Json(new { success = false, message = "Escolhe uma imagem." });
             }
 
             // Validar tipo de arquivo
@@ -124,13 +124,13 @@ namespace refeitorio.Controllers
             var extension = Path.GetExtension(profileImage.FileName).ToLowerInvariant();
             if (!allowedExtensions.Contains(extension))
             {
-                return Json(new { success = false, message = "Formato de imagem não suportado. Use JPG, PNG ou GIF." });
+                return Json(new { success = false, message = "Formato não suportado. Usa JPG, PNG ou GIF." });
             }
 
             // Validar tamanho (máx 5MB)
             if (profileImage.Length > 5 * 1024 * 1024)
             {
-                return Json(new { success = false, message = "A imagem deve ter no máximo 5MB." });
+                return Json(new { success = false, message = "A imagem pode ter no máximo 5 MB." });
             }
 
             try
@@ -166,19 +166,19 @@ namespace refeitorio.Controllers
                 
                 if (!updateSuccess)
                 {
-                    return Json(new { success = false, message = "Erro ao atualizar imagem no banco de dados." });
+                    return Json(new { success = false, message = "Não foi possível guardar a foto." });
                 }
 
                 return Json(new
                 {
                     success = true,
-                    message = "Foto de perfil atualizada com sucesso!",
+                    message = "Foto atualizada.",
                     imageUrl = imageUrl
                 });
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Erro ao fazer upload: {ex.Message}" });
+                return Json(new { success = false, message = "Não foi possível enviar a foto. Tenta outra vez." });
             }
         }
     }
