@@ -32,11 +32,23 @@ namespace WebApplication1.Controllers
             return Ok(user);
         }
 
+        [HttpPost]
+        public async Task<ActionResult<UserDTO>> CreateUser(RegisterUserDTO dto)
+        {
+            var (user, error) = await _userService.CreateByAdminAsync(dto);
+            if (user == null)
+                return BadRequest(error);
+
+            return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
+        }
+
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(int id, UserDTO userDto)
         {
             if (id != userDto.Id)
                 return BadRequest();
+            if (!UserService.Roles.Contains(userDto.UserType))
+                return BadRequest("Tipo de conta inválido.");
 
             var result = await _userService.UpdateAsync(userDto);
             if (!result)

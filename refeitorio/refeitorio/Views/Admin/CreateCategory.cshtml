@@ -1,26 +1,19 @@
 @model refeitorio.ViewModels.CategoryViewModel
 @{
-    ViewData["Title"] = "Criar Categoria";
+    ViewData["Title"] = "Nova categoria";
 }
-
-<div class="row mb-4">
-    <div class="col">
-        <h2>Criar Nova Categoria</h2>
+<a asp-action="Categories" class="btn btn-secondary btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Categorias</a>
+<header class="page-head">
+    <div>
+        <h1 class="page-title">Nova categoria</h1>
     </div>
-</div>
-
-<div class="card">
-    <div class="card-body">
-        <form method="post" asp-action="CreateCategory">
-            <div class="mb-3">
-                <label class="form-label">Nome da Categoria</label>
-                <input type="text" name="Name" class="form-control" required />
-            </div>
-
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-success">Guardar</button>
-                <a asp-action="Categories" class="btn btn-secondary">Cancelar</a>
-            </div>
-        </form>
+</header>
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+<form method="post" asp-action="CreateCategory" class="panel form-narrow">
+    <label class="form-label" for="Name">Nome</label>
+    <input type="text" id="Name" name="Name" class="form-control" required maxlength="60" placeholder="Bebidas quentes" />
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Criar categoria</button>
+        <a asp-action="Categories" class="btn btn-secondary">Cancelar</a>
     </div>
-</div>
+</form>

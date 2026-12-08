@@ -1,49 +1,76 @@
 @model List<refeitorio.ViewModels.UserViewModel>
 @{
-    ViewData["Title"] = "Gestão de Estudantes";
+    ViewData["Title"] = "Utilizadores";
+    var pt = new System.Globalization.CultureInfo("pt-PT");
+    var roleNames = new Dictionary<string, string> { ["Student"] = "Aluno", ["Staff"] = "Funcionário", ["Admin"] = "Admin" };
+    var roleCss = new Dictionary<string, string> { ["Student"] = "tag", ["Staff"] = "tag tag-allergen", ["Admin"] = "tag tag-veg" };
+    var me = Context.Session.GetInt32("StudentId");
 }
-<div class="row mb-4">
-    <div class="col">
-        <h2>Gestão de Estudantes</h2>
+
+<header class="page-head">
+    <div>
+        <h1 class="page-title">Utilizadores</h1>
+        <p class="page-sub">@Model.Count contas: @Model.Count(u => u.UserType == "Student") alunos, @Model.Count(u => u.UserType == "Staff") funcionários, @Model.Count(u => u.UserType == "Admin") admin.</p>
     </div>
-    <div class="col text-end">
-        <a asp-action="CreateStudent" class="btn btn-success">Novo Estudante</a>
+    <a asp-action="CreateStudent" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nova conta</a>
+</header>
+
+@if (TempData["Success"] != null) { <div class="alert alert-success alert-dismissible fade show">@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button></div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button></div> }
+
+<div class="toolbar">
+    <div class="chips" role="group" aria-label="Tipo de conta">
+        <button type="button" class="chip active" data-role="" aria-pressed="true">Todas</button>
+        <button type="button" class="chip" data-role="Student" aria-pressed="false">Alunos</button>
+        <button type="button" class="chip" data-role="Staff" aria-pressed="false">Funcionários</button>
+        <button type="button" class="chip" data-role="Admin" aria-pressed="false">Admin</button>
+    </div>
+    <div class="toolbar-search">
+        <label for="user-search" class="visually-hidden">Procurar por nome ou número</label>
+        <input type="search" id="user-search" class="form-control" placeholder="Procurar por nome ou número" />
     </div>
 </div>
 
 <div class="card">
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-striped table-hover">
-                <thead class="table-dark">
-                    <tr>
-                        <th >ID</th>
-                        <th >Nome</th>
-                        <th >Username</th>
-                        <th >Saldo</th>
-                        <th >Tipo</th>
-                        <th >Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var student in Model)
-                    {
-                        <tr>
-                            <td >@student.Id</td>
-                            <td >@student.Name</td>
-                            <td >@student.UserNumber</td>
-                            <td >€@student.Balance.ToString("F2")</td>
-                            <td >@student.UserType</td>
-                            <td>
-                                <a asp-action="EditStudent" asp-route-id="@student.Id" class="btn btn-sm btn-primary">✏️ Editar</a>
-                                <form method="post" asp-action="DeleteStudent" asp-route-id="@student.Id" class="ajax-form" style="display: inline;" onsubmit="return confirm('Tem a certeza que deseja eliminar este estudante?');">
-                                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Nome</th><th>Número</th><th>Tipo</th><th class="text-end">Saldo</th><th class="text-end">Ações</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.OrderBy(x => x.Name))
+                {
+                    <tr id="user-@u.Id" class="user-row" data-role="@u.UserType" data-search="@($"{u.Name} {u.UserNumber}".ToLowerInvariant())">
+                        <td class="fw-bold">@u.Name @(u.Id == me ? "(tu)" : "")</td>
+                        <td>@u.UserNumber</td>
+                        <td><span class="@(roleCss.GetValueOrDefault(u.UserType, "tag"))">@(roleNames.GetValueOrDefault(u.UserType, u.UserType))</span></td>
+                        <td class="text-end">@u.Balance.ToString("C", pt)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="EditStudent" asp-route-id="@u.Id" class="btn btn-sm btn-secondary"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+                            @if (u.Id != me)
+                            {
+                                <form method="post" asp-action="DeleteStudent" asp-route-id="@u.Id" class="ajax-form d-inline" onsubmit="return confirm('Apagar a conta de @u.Name? Não dá para desfazer.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-delete">Apagar</button>
                                 </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            let role = '';
+            const rows = [...document.querySelectorAll('.user-row')], q = document.getElementById('user-search');
+            const apply = () => rows.forEach(r => r.hidden = !((!role || r.dataset.role === role) && r.dataset.search.includes(q.value.trim().toLowerCase())));
+            document.querySelectorAll('[data-role].chip').forEach(b => b.addEventListener('click', () => {
+                role = b.dataset.role;
+                document.querySelectorAll('[data-role].chip').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+                apply();
+            }));
+            q.addEventListener('input', apply);
+        })();
+    </script>
+}

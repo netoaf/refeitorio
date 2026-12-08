@@ -93,15 +93,34 @@ namespace WebApplication1.Services
             }).ToList();
         }
 
+        public static readonly string[] Roles = { "Student", "Staff", "Admin" };
+
+        // Account created by an admin: the role must be one of Roles and the user number unique.
+        public async Task<(UserDTO User, string Error)> CreateByAdminAsync(RegisterUserDTO dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.UserNumber) || string.IsNullOrWhiteSpace(dto.Password) || string.IsNullOrWhiteSpace(dto.Name))
+                return (null, "Número, nome e palavra-passe são obrigatórios.");
+            if (!Roles.Contains(dto.UserType))
+                return (null, "Tipo de conta inválido.");
+            if (await _userRepository.GetByUserNumberAsync(dto.UserNumber.Trim()) != null)
+                return (null, "Já existe uma conta com esse número.");
+
+            dto.UserNumber = dto.UserNumber.Trim();
+            dto.Email ??= string.Empty;
+            dto.Phone ??= string.Empty;
+            return (await CreateAsync(dto), null);
+        }
+
         public async Task<UserDTO> CreateAsync(RegisterUserDTO registerDto)
         {
             var user = new User
             {
                 UserNumber = registerDto.UserNumber,
                 Name = registerDto.Name,
-                Email = registerDto.Email,
-                Phone = registerDto.Phone,
+                Email = registerDto.Email ?? string.Empty,
+                Phone = registerDto.Phone ?? string.Empty,
                 UserType = registerDto.UserType,
+                ProfileImage = string.Empty,
                 Balance = 0
             };
             user.Password = _passwordHasher.HashPassword(user, registerDto.Password);

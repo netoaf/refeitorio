@@ -42,8 +42,9 @@ namespace WebApplication1.Services
                 Protein = productDto.Protein,
                 Carbs = productDto.Carbs,
                 Fat = productDto.Fat,
-                Allergens = productDto.Allergens,
-                IsAvailable = true
+                Allergens = productDto.Allergens ?? string.Empty,
+                ImageUrl = productDto.ImageUrl ?? string.Empty,
+                IsAvailable = productDto.IsAvailable ?? true
             };
 
             await _productRepository.AddAsync(product);
@@ -66,7 +67,11 @@ namespace WebApplication1.Services
             product.Protein = productDto.Protein;
             product.Carbs = productDto.Carbs;
             product.Fat = productDto.Fat;
-            product.Allergens = productDto.Allergens;
+            product.Allergens = productDto.Allergens ?? string.Empty;
+            if (productDto.ImageUrl != null)
+                product.ImageUrl = productDto.ImageUrl;
+            if (productDto.IsAvailable.HasValue)
+                product.IsAvailable = productDto.IsAvailable.Value;
 
             await _productRepository.UpdateAsync(product);
             return true;

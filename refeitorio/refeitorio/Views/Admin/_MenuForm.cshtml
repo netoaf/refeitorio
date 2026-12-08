@@ -1,0 +1,87 @@
+@model refeitorio.ViewModels.WeeklyMenuItemViewModel
+@{
+    var products = (ViewBag.Products as List<refeitorio.ViewModels.ProductViewModel>) ?? new();
+    var editing = Model.Id > 0;
+    var date = Model.MenuDate == default ? DateTime.Today : Model.MenuDate;
+    var price = Model.Price > 0 ? Model.Price.ToString("0.00", new System.Globalization.CultureInfo("pt-PT")) : "2,75";
+    var maxTickets = editing && Model.MaxReservations > 0 ? Model.MaxReservations : 150;
+    // Sensible first guesses for each course
+    int? Pick(int? current, Func<refeitorio.ViewModels.ProductViewModel, bool> guess) => current ?? products.FirstOrDefault(guess)?.Id;
+    var soupId = editing ? Model.Soup?.Id : Pick(null, p => p.Name.Contains("Sopa", StringComparison.OrdinalIgnoreCase));
+    var mainId = editing ? Model.MainDish?.Id : null;
+    var dessertId = editing ? Model.Dessert?.Id : null;
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+<form method="post" asp-action="@(editing ? "EditWeeklyMenuItem" : "CreateWeeklyMenuItem")" class="panel form-narrow" id="menu-form">
+    @if (editing)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="MenuDate">Dia</label>
+            <input type="date" id="MenuDate" name="MenuDate" class="form-control" value="@date.ToString("yyyy-MM-dd")" required />
+            <small class="text-muted">De segunda a sexta.</small>
+        </div>
+        <div class="col-md-6">
+            <span class="form-label d-block">Tipo</span>
+            <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="IsVegetarian" name="IsVegetarian" value="true" @(Model.IsVegetarian ? "checked" : "") />
+                <label class="form-check-label" for="IsVegetarian">Vegetariano (só mostra pratos vegetarianos)</label>
+            </div>
+        </div>
+
+        @foreach (var (name, label, selected, required) in new[] { ("SoupId", "Sopa", soupId, false), ("MainDishId", "Prato principal", mainId, true), ("DessertId", "Sobremesa", dessertId, false) })
+        {
+            <div class="col-md-4">
+                <label class="form-label" for="@name">@label</label>
+                <select id="@name" name="@name" class="form-select course-select" @(required ? "required" : "")>
+                    <option value="">@(required ? "Escolher…" : "Sem " + label.ToLower())</option>
+                    @foreach (var group in products.GroupBy(p => string.IsNullOrEmpty(p.CategoryName) ? "Outros" : p.CategoryName))
+                    {
+                        <optgroup label="@group.Key">
+                            @foreach (var p in group)
+                            {
+                                <option value="@p.Id" data-vegetarian="@(p.IsVegetarian ? "true" : "false")" selected="@(selected == p.Id)">@p.Name</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </div>
+        }
+
+        <div class="col-md-6">
+            <label class="form-label" for="Price">Preço do almoço (€)</label>
+            <input type="text" inputmode="decimal" id="Price" name="Price" class="form-control" value="@price" pattern="^\d+([.,]\d{1,2})?$" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="MaxTickets">Lugares</label>
+            <input type="number" id="MaxTickets" name="MaxTickets" class="form-control" value="@maxTickets" min="1" max="500" required />
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">@(editing ? "Guardar alterações" : "Criar ementa")</button>
+        <a asp-action="WeeklyMenu" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+
+<script>
+    // Vegetarian menus only offer vegetarian dishes
+    (function () {
+        const veg = document.getElementById('IsVegetarian');
+        function apply() {
+            document.querySelectorAll('.course-select option[data-vegetarian]').forEach(o => {
+                const hide = veg.checked && o.dataset.vegetarian !== 'true';
+                o.hidden = hide; o.disabled = hide;
+                if (hide && o.selected) o.parentElement.closest('select').value = '';
+            });
+        }
+        veg.addEventListener('change', apply); apply();
+    })();
+</script>

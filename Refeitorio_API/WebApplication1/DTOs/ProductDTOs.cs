@@ -32,5 +32,8 @@ namespace WebApplication1.DTOs
         public decimal? Carbs { get; set; }
         public decimal? Fat { get; set; }
         public string Allergens { get; set; }
+        // Optional on update: when left out, the current image and availability stay.
+        public string ImageUrl { get; set; }
+        public bool? IsAvailable { get; set; }
     }
 }

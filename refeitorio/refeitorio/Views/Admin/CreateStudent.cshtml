@@ -1,47 +1,54 @@
 @model refeitorio.ViewModels.UserViewModel
 @{
-    ViewData["Title"] = "Criar Estudante";
+    ViewData["Title"] = "Nova conta";
+    var roles = ViewBag.Roles as Dictionary<string, string> ?? new();
+    var pt = new System.Globalization.CultureInfo("pt-PT");
 }
 
-<div class="row mb-4">
-    <div class="col">
-        <h2>Criar Novo Estudante</h2>
+<a asp-action="Students" class="btn btn-secondary btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Utilizadores</a>
+
+<header class="page-head">
+    <div>
+        <h1 class="page-title">Nova conta</h1>
+        <p class="page-sub">Cria uma conta de aluno, funcionário ou admin.</p>
     </div>
-</div>
+</header>
 
-<div class="card">
-    <div class="card-body">
-        <form method="post" asp-action="CreateStudent">
-            <div class="mb-3">
-                <label class="form-label">Nome</label>
-                <input type="text" name="Name" class="form-control" required />
-            </div>
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
 
-            <div class="mb-3">
-                <label class="form-label">Username</label>
-                <input type="text" name="UserNumber" class="form-control" required />
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Password</label>
-                <input type="password" name="Password" class="form-control" required />
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Saldo Inicial</label>
-                <input type="text" name="Balance" class="form-control" value="0.00" required pattern="^\d+([.,]\d{1,2})?$" placeholder="Ex: 10.50 ou 10,50" />
-                <small class="text-muted">Use ponto (.) ou vírgula (,) para decimais</small>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Tipo(ex.Staff)</label>
-                <input type="text" name="UserType" class="form-control" value="@Model.UserType" />
-            </div>
-
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-success">Guardar</button>
-                <a asp-action="Students" class="btn btn-secondary">Cancelar</a>
-            </div>
-        </form>
+<form method="post" asp-action="CreateStudent" class="panel form-narrow">
+    
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="Name">Nome</label>
+            <input type="text" id="Name" name="Name" class="form-control" value="@Model.Name" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="UserNumber">Número (para entrar)</label>
+            <input type="text" id="UserNumber" name="UserNumber" class="form-control" value="@Model.UserNumber" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="Password">Palavra-passe</label>
+            <input type="password" id="Password" name="Password" class="form-control" minlength="6" required autocomplete="new-password" />
+            <small class="text-muted">A pessoa usa este número e esta palavra-passe para entrar.</small>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="UserType">Tipo de conta</label>
+            <select id="UserType" name="UserType" class="form-select" required>
+                @foreach (var r in roles)
+                {
+                    <option value="@r.Key" selected="@(Model.UserType == r.Key)">@r.Value</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="Balance">Saldo inicial (€)</label>
+            <input type="text" inputmode="decimal" id="Balance" name="Balance" class="form-control" value="0" pattern="^\d+([.,]\d{1,2})?$" required />
+            <small class="text-muted">Aceita vírgula ou ponto, por exemplo 10,50.</small>
+        </div>
     </div>
-</div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Criar conta</button>
+        <a asp-action="Students" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
