@@ -74,7 +74,7 @@
                         else
                         {
                             <div id="profile-avatar" class="rounded-circle d-flex align-items-center justify-content-center shadow" 
-                                 style="width: 180px; height: 180px; font-size: 60px; font-weight: bold; color: white; background-color: @GetColorForName(Model.Name); display: flex !important;">
+                                 style="width: 180px; height: 180px; font-size: 60px; font-weight: bold; color: white; background-color: var(--r-green); display: flex !important;">
                                 @GetInitials(Model.Name)
                             </div>
                         }
@@ -198,7 +198,7 @@
                 const balance = parseFloat(balanceValue);
 
                 if (isNaN(balance) || balance <= 0) {
-                    showMessage('Por favor, insira um valor válido maior que zero.', 'danger');
+                    showMessage('Escreve um valor maior que zero.', 'danger');
                     return;
                 }
 

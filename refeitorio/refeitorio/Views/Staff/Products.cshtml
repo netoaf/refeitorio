@@ -26,7 +26,7 @@
                         {
                             <span class="tag">
                                 @category.Name
-                                <button class="btn-close btn-delete-category" style="font-size: .55rem;" data-category-id="@category.Id" aria-label="Apagar categoria @category.Name"></button>
+                                <button class="btn-close btn-delete-category" data-category-id="@category.Id" aria-label="Apagar categoria @category.Name"></button>
                             </span>
                         }
                     </div>
@@ -176,7 +176,7 @@
                     });
 
                     if (response.ok) {
-                        showToast('success', 'Categoria criada com sucesso!');
+                        showToast('success', 'Categoria criada.');
                         setTimeout(() => location.reload(), 1000);
                     } else {
                         showToast('danger', 'Não foi possível criar a categoria.');

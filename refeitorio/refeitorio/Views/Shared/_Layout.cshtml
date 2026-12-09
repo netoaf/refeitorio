@@ -41,13 +41,14 @@
 </head>
 
 <body class="@(hasScene ? "has-scene" : "")">
+    <a href="#conteudo" class="skip-link">Saltar para o conteúdo</a>
 
     <!-- NAVBAR -->
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light custom-navbar">
             <div class="container-fluid">
 
-                <a class="navbar-brand" asp-area="" asp-controller="Products" asp-action="Index">
+                <a class="navbar-brand" asp-area="" asp-controller="Products" asp-action="Index" aria-label="Refeitório, início">
                     <span class="brand-mark" aria-hidden="true"><i class="bi bi-cup-hot-fill"></i></span>
                     <span class="brand-text">Refeitório</span>
                 </a>
@@ -223,14 +224,14 @@
 
     <!-- CONTEÚDO -->
     <div class="container page-frame">
-        <main role="main" class="page-sheet">
+        <main role="main" class="page-sheet" id="conteudo" tabindex="-1">
             @RenderBody()
         </main>
     </div>
 
 
     <footer class="custom-footer">
-        <div class="container d-flex flex-wrap justify-content-between gap-2">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
             <span>&copy; @DateTime.Now.Year Refeitório · Projeto escolar</span>
             <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a>
         </div>

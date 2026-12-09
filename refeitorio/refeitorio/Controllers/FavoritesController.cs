@@ -30,7 +30,7 @@ namespace refeitorio.Controllers
             ViewBag.Balance = user?.Balance;
             ViewBag.ProfileImage = user?.ProfileImage;
 
-            // Obter favoritos do usuário através da API
+            // Obter favoritos do utilizador através da API
             var favorites = await _favoriteService.GetUserFavorites(studentId.Value);
             var products = new List<ProductViewModel>();
             

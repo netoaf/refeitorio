@@ -16,7 +16,7 @@ Built alone as a school project. The presentation layer never touches the databa
   <img src="docs/demo.gif" alt="A student signs in with a demo account, adds lunch items by category, pays from the cart and books a lunch on the weekly menu" width="720">
 </p>
 
-<p align="center"><sub>Recorded on a local demo database: a student signs in, adds three items, pays €9.80 and books Tuesday's lunch; the balance goes from €25.00 to €12.45. <a href="docs/demo.mp4">Video</a>.</sub></p>
+<p align="center"><sub>Recorded on a local demo database: a student signs in, adds three items, pays €9.80 and books a lunch later in the week; the balance goes from €25.00 to €12.45. <a href="docs/demo.mp4">Video</a>.</sub></p>
 
 ## The flow
 
@@ -31,6 +31,16 @@ Built alone as a school project. The presentation layer never touches the databa
     <td align="center"><sub>2. Cart: see the balance before you pay</sub></td>
     <td align="center"><sub>3. Weekly menu: book or cancel a lunch</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/staff-orders.jpg" alt="Staff order queue with orders waiting for approval and orders ready to collect"></td>
+    <td><img src="docs/admin-panel.jpg" alt="Admin panel with counts for students, products, pending orders and published menu days"></td>
+    <td><img src="docs/admin-menu.jpg" alt="Admin form to create a menu day with soup, main and dessert selects, price and seats"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>4. Staff: approve, then hand over at the counter</sub></td>
+    <td align="center"><sub>5. Admin: what needs attention today</sub></td>
+    <td align="center"><sub>6. Admin: build a menu day in one form</sub></td>
+  </tr>
 </table>
 
 ## Design
@@ -41,6 +51,8 @@ A light, readable interface with a pixel-art identity ("Cantina Pixel"). The pix
 - The thick pixel frame and hard shadow are reserved for product cards, the main button and the balance/cart HUD. The pixel font is used only for the logo, page titles and the HUD.
 - Product sprites share one scale. The background is an original illustration of a school canteen at late afternoon, generated with Canva for this app (95 KB WebP, 38 KB on phones).
 - Phones get compact one-column product cards and one day of the menu at a time.
+- Checked with axe (WCAG 2.1 AA) on 21 pages, desktop and phone: no violations. No interface text below 14 px (11 px for the pixel font, whose letters are taller), no control smaller than 24 px except checkboxes (20 px, with a clickable label), a "skip to content" link and a visible focus ring.
+- Rejected along the way: a hand-drawn tile background that made the app look dated.
 
 ## Architecture
 
@@ -65,7 +77,7 @@ Why it is split this way is explained in [`TECHNICAL_DECISIONS.md`](TECHNICAL_DE
 |---|---|
 | **Student** | Browse products with search and category filter, vegetarian flag, nutrition and allergens. Cart, orders and order history, favourites. Weekly menu and meal-ticket reservations. Profile and balance. |
 | **Staff** | Manage products and categories. See incoming orders and order history. |
-| **Admin** | Everything staff can do, plus student accounts and the weekly menu. |
+| **Admin** | Everything staff can do, plus accounts for every role (with starting balance) and the weekly menu. |
 
 ## Security choices
 
